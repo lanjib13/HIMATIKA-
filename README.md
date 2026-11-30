@@ -7,7 +7,6 @@ dikelola di repository terpisah.
 
 ```text
 frontend/  Aplikasi Next.js, dokumentasi frontend, dan kontrak OpenAPI
-backend/   Backend API sebagai Git submodule (repository terpisah)
 PRD-HIMATIKA.md
 AGENTS.md
 ```
@@ -22,19 +21,12 @@ AGENTS.md
   terpisah.
 - Kontrak endpoint backend berada di
   [`frontend/openapi/himatika_openapi.yaml`](./frontend/openapi/himatika_openapi.yaml).
-  Implementasi server berada di repository terpisah dan ditautkan melalui
-  submodule `backend/`.
+  Implementasi server dikelola di
+  [repository backend terpisah](https://github.com/lanjib13/himatika).
 - Sebagian fitur TOKRAF masih menggunakan data demo di `localStorage`; backend
   perlu menyediakan endpoint dan otorisasi sebelum fitur tersebut siap
   digunakan secara produksi.
 
-Jika submodule belum terisi setelah clone, jalankan dari root repository:
-
-```powershell
-git submodule update --init --recursive
-```
-
-Petunjuk backend tersedia di [`backend/README.md`](./backend/README.md).
 Catatan kondisi sebelum/sesudah konfigurasi dan langkah menjalankan lokal ada
 di [`DEVELOPMENT-SETUP.md`](./DEVELOPMENT-SETUP.md).
 
