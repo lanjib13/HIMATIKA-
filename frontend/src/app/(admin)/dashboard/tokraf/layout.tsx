@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import TokrafAdminLayout from "@/components/sections/tokraf/TokrafAdminLayout";
 import { getAuthenticatedAdmin } from "@/lib/auth/session";
 
+export const instant = false;
+
 export default async function TokrafDashboardLayout({
   children,
 }: {
