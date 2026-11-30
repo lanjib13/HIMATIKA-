@@ -1,4 +1,4 @@
-```
+
 # HIMATIKA — Frontend
 
 Frontend website profil dan pusat informasi Himpunan Mahasiswa Informatika.
@@ -107,4 +107,4 @@ Upload berkas galeri belum didukung kontrak API; input galeri menggunakan URL.
 - Ganti fixture dan penyimpanan demo TOKRAF dengan API/database sebelum rilis.
 
 # H I M A T I K A -
-```
+
