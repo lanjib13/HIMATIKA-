@@ -3020,22 +3020,6 @@ a:focus-visible {
   line-height: 1.7;
 }
 
-.login-demo-hint {
-  display: grid;
-  gap: 4px;
-  margin: 18px 0 0;
-  padding: 11px 13px;
-  border: 1px solid #e6d8cb;
-  background: #f7f0e9;
-  color: #77736c;
-  font-size: 9px;
-}
-
-.login-demo-hint strong {
-  color: var(--maroon);
-  font-size: 10px;
-}
-
 .login-form {
   display: grid;
   gap: 18px;

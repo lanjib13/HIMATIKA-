@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Login admin
-         * @description Autentikasi admin melalui Supabase Auth.
+         * @description Login dengan kata sandi aplikasi yang diverifikasi terhadap hash pada tabel admin. Supabase Auth tetap menyediakan identitas akun, bukan memverifikasi kata sandi.
          */
         post: {
             parameters: {
@@ -27,15 +27,17 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /** @example himatika */
+                        username: string;
+                        /** Format: password */
+                        password: string;
+                    } | {
                         /**
                          * Format: email
                          * @example admin@himatika.ac.id
                          */
                         email: string;
-                        /**
-                         * Format: password
-                         * @example password123
-                         */
+                        /** Format: password */
                         password: string;
                     };
                 };
