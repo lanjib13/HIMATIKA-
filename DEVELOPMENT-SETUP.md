@@ -1,7 +1,9 @@
-# Konfigurasi Development Frontend dan Backend
+# Konfigurasi Development Frontend dan Backend Terpisah
 
-Dokumen ini mencatat kondisi sebelum dan sesudah frontend serta backend
-disiapkan untuk berjalan bersama secara lokal.
+Dokumen ini mencatat cara menjalankan frontend dan backend secara terpisah
+untuk development lokal. Backend berada di
+[repository HIMATIKA](https://github.com/lanjib13/himatika), bukan di dalam
+repository frontend ini.
 
 ## Sebelum konfigurasi
 
@@ -10,9 +12,9 @@ disiapkan untuk berjalan bersama secara lokal.
   meneruskan request ke backend.
 - `frontend/.env.example` sudah menetapkan URL default
   `http://localhost:5000/api/v1`, tetapi `frontend/.env.local` belum ada.
-- Backend tersedia sebagai Git submodule di `backend/`. File `backend/.env`
-  lokal sudah berisi variabel Supabase, PostgreSQL, dan server; nilainya tidak
-  dimasukkan ke dokumentasi atau Git.
+- Backend perlu di-clone tersendiri. File `.env` lokal pada checkout backend
+  berisi variabel Supabase, PostgreSQL, dan server; nilainya tidak dimasukkan
+  ke dokumentasi atau Git.
 - Backend mendengarkan pada port `5000`, tetapi `CORS_ORIGIN` lokal masih
   menggunakan wildcard `*`.
 - Backend memuat Swagger dari `docs/himatika_openapi.yaml`, tetapi file
@@ -25,15 +27,15 @@ disiapkan untuk berjalan bersama secara lokal.
   `HIMATIKA_API_URL=http://localhost:5000/api/v1`. Variabel ini hanya dibaca di
   server Next.js, tidak diberi prefix `NEXT_PUBLIC_`, dan tidak dikirim ke
   browser.
-- `backend/.env` tetap menyimpan konfigurasi rahasia milik mesin lokal.
+- File `.env` pada checkout backend tetap menyimpan konfigurasi rahasia milik
+  mesin lokal.
   `PORT=5000` dan `NODE_ENV=development` dipertahankan; `CORS_ORIGIN` diubah
   menjadi `http://localhost:3000`.
-- `backend/.env.example` juga menggunakan origin lokal eksplisit agar setup baru
-  konsisten.
+- `.env.example` di repository backend juga menggunakan origin lokal eksplisit
+  agar setup baru konsisten.
 - Spesifikasi OpenAPI yang sama dengan frontend disalin ke
-  `backend/docs/himatika_openapi.yaml`, dan file itu sekarang dikecualikan dari
-  aturan ignore dokumentasi backend agar ikut terlacak Git. Jaga kedua salinan
-  tetap sinkron saat kontrak API berubah.
+  `docs/himatika_openapi.yaml` di repository backend. Jaga kedua salinan tetap
+  sinkron saat kontrak API berubah.
 - Dependensi backend dipasang dari lockfile dengan `npm ci`.
 - Prisma Client dibuat dengan `npm run db:generate`.
 - Health check backend `GET /api/v1/health` berhasil pada port `5000`, termasuk
@@ -48,23 +50,24 @@ disiapkan untuk berjalan bersama secara lokal.
   tabel `admin`; kata sandi login aplikasi berasal dari `ADMIN_HIMA_PASSWORD`
   dan `ADMIN_TOKRAF_PASSWORD`, lalu disimpan sebagai hash scrypt di database.
 - Setelah migrasi database, tautkan kedua UUID akun Supabase lewat
-  `npm run admin:provision -- <EMAIL_HIMA> <EMAIL_TOKRAF>` dari folder
-  `backend`. Script mencari atau membuat identitas Auth berdasarkan email,
-  lalu mengisi username/role/hash dari `.env`.
+  `npm run admin:provision -- <EMAIL_HIMA> <EMAIL_TOKRAF>` dari root checkout
+  repository backend. Script mencari atau membuat identitas Auth berdasarkan
+  email, lalu mengisi username/role/hash dari `.env`.
 - Script provisioning membuat `ADMIN_JWT_SECRET` acak jika belum ada; pertahankan
   nilainya agar token sesi tetap dapat diverifikasi setelah backend dimulai ulang.
 - Tidak ada migrasi database yang dijalankan. Pastikan variabel Supabase dan
-  database di `backend/.env` mengarah ke layanan yang benar sebelum menjalankan
+  database di `.env` backend mengarah ke layanan yang benar sebelum menjalankan
   endpoint yang memerlukan data.
 
 ## Menjalankan lokal
 
-Jalankan backend dan frontend di dua terminal dari root repository:
+Jalankan backend dan frontend di dua terminal terpisah:
 
 ```powershell
-Set-Location backend
 npm run dev
 ```
+
+Jalankan perintah backend dari root checkout repository backend.
 
 ```powershell
 Set-Location frontend
@@ -81,9 +84,10 @@ request browser langsung; ubah ke origin frontend production saat deployment.
 
 ## File environment dan keamanan
 
-- `frontend/.env.local` dan `backend/.env` adalah konfigurasi lokal dan tidak
-  boleh di-commit.
-- Gunakan `frontend/.env.example` serta `backend/.env.example` sebagai template.
+- `frontend/.env.local` dan `.env` pada checkout backend adalah konfigurasi
+  lokal dan tidak boleh di-commit.
+- Gunakan `frontend/.env.example` serta `.env.example` di repository backend
+  sebagai template.
 - Jangan menaruh `SUPABASE_SERVICE_ROLE_KEY`, password database, atau token
   admin pada variabel `NEXT_PUBLIC_*`.
 - Untuk deployment, atur `HIMATIKA_API_URL` ke base URL backend production
