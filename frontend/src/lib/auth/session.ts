@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import type { components } from "@/lib/api/schema";
 
@@ -20,7 +21,7 @@ export function getHimatikaApiUrl(path: string) {
   return `${baseUrl}/${path.replace(/^\/+/, "")}`;
 }
 
-export async function getAuthenticatedAdmin() {
+export const getAuthenticatedAdmin = cache(async () => {
   const token = await getAdminSessionValue();
   if (!token) return null;
 
@@ -45,4 +46,4 @@ export async function getAuthenticatedAdmin() {
   };
   if (payload.success !== true || !payload.data) return null;
   return payload.data;
-}
+});
