@@ -16,7 +16,7 @@ type LoginResponse = {
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,11 +29,11 @@ export default function LoginPage() {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ username, password }),
       });
       const payload = (await response.json()) as LoginResponse;
       if (!response.ok || payload.success !== true) {
-        setError(payload.message ?? "Login gagal. Periksa kembali kredensial.");
+        setError(payload.message ?? "Login gagal. Periksa kembali username dan kata sandi.");
         return;
       }
       router.replace(
@@ -68,27 +68,19 @@ export default function LoginPage() {
           Masuk untuk mengelola informasi dan aktivitas HIMATIKA.
         </p>
 
-        {process.env.NODE_ENV !== "production" && (
-          <p className="login-demo-hint">
-            Akun demo lokal (development saja)
-            <strong>admin@himatika.ac.id</strong>
-            <strong>himatika123</strong>
-            <strong>ekraf@himatika.ac.id</strong>
-            <strong>ekraf123</strong>
-          </p>
-        )}
-
         <form className="login-form" onSubmit={handleSubmit}>
-          <label className="admin-field" htmlFor="login-email">
-            Email
+          <label className="admin-field" htmlFor="login-username">
+            Username
             <input
               autoComplete="username"
-              id="login-email"
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="nama@himatika.ac.id"
+              autoCapitalize="none"
+              autoCorrect="off"
+              id="login-username"
+              onChange={(event) => setUsername(event.target.value)}
+              placeholder="Masukkan username"
               required
-              type="email"
-              value={email}
+              type="text"
+              value={username}
             />
           </label>
           <label className="admin-field" htmlFor="login-password">

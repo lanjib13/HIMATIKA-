@@ -37,24 +37,34 @@ paths:
     post:
       tags: [Authentication]
       summary: Login admin
-      description: Autentikasi admin melalui Supabase Auth.
+      description: Login dengan kata sandi aplikasi yang diverifikasi terhadap hash pada tabel admin. Supabase Auth tetap menyediakan identitas akun, bukan memverifikasi kata sandi.
       security: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required: [email, password]
-              properties:
-                email:
-                  type: string
-                  format: email
-                  example: admin@himatika.ac.id
-                password:
-                  type: string
-                  format: password
-                  example: password123
+              description: Login dengan username atau email admin.
+              oneOf:
+                - type: object
+                  required: [username, password]
+                  properties:
+                    username:
+                      type: string
+                      example: himatika
+                    password:
+                      type: string
+                      format: password
+                - type: object
+                  required: [email, password]
+                  properties:
+                    email:
+                      type: string
+                      format: email
+                      example: admin@himatika.ac.id
+                    password:
+                      type: string
+                      format: password
       responses:
         '200':
           description: Login berhasil
@@ -1273,7 +1283,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Supabase Auth access token.
+      description: JWT aplikasi bertanda tangan HS256 dengan masa berlaku satu jam.
 
   parameters:
     Page:
