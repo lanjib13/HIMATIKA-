@@ -37,6 +37,9 @@ export type PublicDetail = {
   description?: string | null;
   image?: string | null;
   date?: string | null;
+  endDate?: string | null;
+  location?: string | null;
+  registrationUrl?: string | null;
   facts: { label: string; value: string }[];
 };
 
@@ -188,6 +191,9 @@ export async function getPublicDetail(
         description: item.deskripsi,
         image: item.gambar_sampul,
         date: item.waktu_mulai,
+        endDate: item.waktu_selesai,
+        location: item.lokasi,
+        registrationUrl: item.link_pendaftaran,
         facts: [
           ...(item.lokasi ? [{ label: "Tempat", value: item.lokasi }] : []),
           ...(item.waktu_mulai

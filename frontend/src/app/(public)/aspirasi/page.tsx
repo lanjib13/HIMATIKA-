@@ -11,7 +11,7 @@ export default function AspirationsPage() {
         title="Aspirasi dan konsultasi."
         description="Sampaikan ide, masukan, atau pertanyaan kepada pengurus HIMATIKA."
       />
-      <AspirasiForm />
+      <AspirasiForm hideHeader />
     </main>
   );
 }

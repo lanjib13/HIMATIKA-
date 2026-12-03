@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState, type CSSProperties } from "react";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/ui/Icons";
 
 export interface FannedMember {
   id_anggota: number;
@@ -156,7 +157,7 @@ export function MemberFannedDeck({ members, divisiLabel }: MemberFannedDeckProps
               aria-label="Pengurus sebelumnya"
               className="fan-deck-arrow"
             >
-              &larr;
+              <ArrowLeftIcon className="h-4 w-4" />
             </button>
 
             <div className="fan-deck-dots">
@@ -179,7 +180,7 @@ export function MemberFannedDeck({ members, divisiLabel }: MemberFannedDeckProps
               aria-label="Pengurus berikutnya"
               className="fan-deck-arrow"
             >
-              &rarr;
+              <ArrowRightIcon className="h-4 w-4" />
             </button>
           </div>
 

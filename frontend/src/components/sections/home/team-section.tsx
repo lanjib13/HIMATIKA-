@@ -134,7 +134,6 @@ export default function TeamSection() {
     >
       <div className="section-heading is-centered">
         <div>
-          <p className="eyebrow">Divisi</p>
           <h2 id="team-title">Divisi HIMATIKA</h2>
         </div>
       </div>

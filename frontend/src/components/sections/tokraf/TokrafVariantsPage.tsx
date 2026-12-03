@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUpRightIcon } from "@/components/ui/Icons";
 import { useTokrafDemoStore, formatRupiah } from "./demo-store";
 
 export default function TokrafVariantsPage() {
@@ -60,7 +61,8 @@ export default function TokrafVariantsPage() {
                 className="admin-secondary-button"
                 href={`/dashboard/tokraf/produk/${product.id_produk}`}
               >
-                Buka detail produk ↗
+                <span>Buka detail produk</span>
+                <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0" />
               </Link>
             </article>
           ))}

@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Button from "@/components/ui/Button";
+import { CheckIcon } from "@/components/ui/Icons";
 import {
   useTokrafStore,
   formatRupiah,
@@ -128,7 +129,7 @@ function ProductDetailContent() {
           <div className="space-y-5 lg:col-span-5">
             <div className="glass-card p-4">
               {product.foto ? (
-                <div className="relative aspect-square w-full overflow-hidden rounded-[16px] border border-[#630100]/10">
+                <div className="relative aspect-square w-full overflow-hidden rounded-lg border border-[#630100]/10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     alt={product.nama}
@@ -172,20 +173,20 @@ function ProductDetailContent() {
               </h2>
               <ul className="mt-3 space-y-2 text-xs text-neutral-600">
                 <li className="flex items-start gap-2">
-                  <span className="font-bold text-[#630100]">&#10003;</span>
+                  <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#630100]" />
                   <span>
                     Konsultasi mockup desain &amp; penempatan logo gratis
                     sebelum produksi.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="font-bold text-[#630100]">&#10003;</span>
+                  <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#630100]" />
                   <span>
                     Harga otomatis menyesuaikan tier kuantitas pesanan.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="font-bold text-[#630100]">&#10003;</span>
+                  <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#630100]" />
                   <span>
                     Pengambilan pesanan dapat dilakukan langsung di Sekretariat
                     HIMATIKA.
@@ -223,7 +224,7 @@ function ProductDetailContent() {
                             [variant.name]: "",
                           }))
                         }
-                        className={`flex cursor-pointer items-center justify-between rounded-2xl border px-4 py-3 text-left text-xs transition ${
+                        className={`flex cursor-pointer items-center justify-between rounded-lg border px-4 py-3 text-left text-xs transition ${
                           !selectedOptions[variant.name]
                             ? "border-[#630100] bg-[#630100]/10 font-semibold text-[#630100]"
                             : "border-[#630100]/15 bg-white/75 text-neutral-600 hover:border-[#630100]/40"
@@ -248,7 +249,7 @@ function ProductDetailContent() {
                               [variant.name]: opt.value,
                             }))
                           }
-                          className={`flex cursor-pointer items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-left text-xs transition ${
+                          className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-4 py-3 text-left text-xs transition ${
                             isSelected
                               ? "border-[#630100] bg-[#630100]/10 font-semibold text-[#630100] ring-1 ring-[#630100]/30"
                               : "border-[#630100]/15 bg-white/75 text-neutral-700 hover:border-[#630100]/40"
@@ -348,7 +349,7 @@ function ProductDetailContent() {
               </div>
 
               {/* Price Summary Box */}
-              <div className="flex flex-col justify-between gap-4 rounded-[18px] border border-[#630100]/15 bg-[#630100]/5 p-5 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#630100]/15 bg-[#630100]/5 p-5 sm:flex-row sm:items-center">
                 <div>
                   <p className="text-xs text-neutral-500">Harga per Pcs:</p>
                   <p className="font-display text-2xl tracking-wide text-[#630100]">
@@ -446,7 +447,7 @@ function ProductDetailContent() {
               </table>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-[#630100]/15 bg-[#FFF7EC]/90 px-4 py-3 text-xs font-medium text-[#630100]">
+            <div className="mt-6 rounded-lg border border-[#630100]/15 bg-[#FFF7EC]/90 px-4 py-3 text-xs font-medium text-[#630100]">
               * Untuk pemesanan jumlah besar / kebutuhan kepanitiaan khusus,
               hubungi Admin WA TOKRAF untuk penawaran paket.
             </div>

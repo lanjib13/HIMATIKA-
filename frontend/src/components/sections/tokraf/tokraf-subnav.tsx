@@ -33,7 +33,7 @@ export function ProductMonogram({
       style={{
         background: "linear-gradient(135deg, #f3e8da 0%, #e4d3be 100%)",
       }}
-      className={`relative flex w-full flex-col items-center justify-center overflow-hidden rounded-[16px] border border-[#630100]/10 select-none ${aspectClass}`}
+      className={`relative flex w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-[#630100]/10 select-none ${aspectClass}`}
     >
       <div
         aria-hidden="true"

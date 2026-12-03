@@ -71,7 +71,7 @@ export default function TokrafKontakPage() {
                 Jam Operasional Layanan
               </h2>
               <div className="mt-3 grid grid-cols-1 gap-3 text-xs text-neutral-600 sm:grid-cols-2">
-                <div className="rounded-2xl border border-[#630100]/10 bg-white/70 p-3.5">
+                <div className="rounded-lg border border-[#630100]/10 bg-white/70 p-3.5">
                   <p className="font-semibold text-neutral-900">
                     Senin &ndash; Jumat
                   </p>
@@ -79,7 +79,7 @@ export default function TokrafKontakPage() {
                     09.00 &ndash; 17.00 WIB (Online &amp; Sekretariat)
                   </p>
                 </div>
-                <div className="rounded-2xl border border-[#630100]/10 bg-white/70 p-3.5">
+                <div className="rounded-lg border border-[#630100]/10 bg-white/70 p-3.5">
                   <p className="font-semibold text-neutral-900">
                     Sabtu &ndash; Minggu
                   </p>

@@ -1,6 +1,13 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from "react";
+import {
+  ChangeEvent,
+  FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import {
   createAdminResource,
   deleteAdminResource,
@@ -11,10 +18,19 @@ import { getDivisi } from "@/lib/api/queries";
 import { uploadResourceImage } from "@/lib/api/upload";
 import type { components } from "@/lib/api/schema";
 import { getAdminResourceDefinition } from "@/lib/admin/resources";
+import { PlusIcon, XIcon } from "@/components/ui/Icons";
 import { DeleteAction, EditAction, SearchIcon } from "./admin-action-buttons";
 
 type Anggota = components["schemas"]["Anggota"];
 type Divisi = components["schemas"]["Divisi"];
+
+type PhotoFilter = "all" | "with" | "without";
+type SortOption = "name-asc" | "name-desc" | "nim-asc" | "newest";
+
+function getInitial(name?: string | null): string {
+  const trimmed = name?.trim();
+  return trimmed ? trimmed[0].toUpperCase() : "?";
+}
 
 export default function AnggotaManager() {
   const definition = getAdminResourceDefinition("anggota");
@@ -24,7 +40,12 @@ export default function AnggotaManager() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  // Filter, pencarian & sortir
   const [search, setSearch] = useState("");
+  const [divisiFilter, setDivisiFilter] = useState("all");
+  const [photoFilter, setPhotoFilter] = useState<PhotoFilter>("all");
+  const [sortBy, setSortBy] = useState<SortOption>("name-asc");
 
   // Editor modal state
   const [editorOpen, setEditorOpen] = useState(false);
@@ -36,15 +57,26 @@ export default function AnggotaManager() {
   const [deleteTarget, setDeleteTarget] = useState<Anggota | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const loadRows = useCallback(async (query: string) => {
-    const data = await listAdminResource(definition.path, query, definition.apiCategory);
-    setRows(data as Anggota[]);
+  const loadRows = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await listAdminResource(
+        definition.path,
+        "",
+        definition.apiCategory,
+      );
+      setRows(data as Anggota[]);
+    } catch (loadError) {
+      setError(
+        loadError instanceof Error ? loadError.message : "Data gagal dimuat.",
+      );
+    } finally {
+      setLoading(false);
+    }
   }, [definition.apiCategory, definition.path]);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(null);
     void Promise.all([
       listAdminResource(definition.path, "", definition.apiCategory),
       getDivisi(100),
@@ -68,8 +100,103 @@ export default function AnggotaManager() {
     };
   }, [definition.apiCategory, definition.path]);
 
-  const divisiName = (id?: number | null) =>
-    divisiList.find((d) => d.id_divisi === id)?.nama_divisi ?? "—";
+  // Tutup modal dengan tombol Escape
+  useEffect(() => {
+    if (!editorOpen && !deleteTarget) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setEditorOpen(false);
+        setDeleteTarget(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editorOpen, deleteTarget]);
+
+  const divisiMap = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const d of divisiList) {
+      if (d.id_divisi !== undefined) {
+        map.set(d.id_divisi, d.nama_divisi ?? `Divisi ${d.id_divisi}`);
+      }
+    }
+    return map;
+  }, [divisiList]);
+
+  const divisiName = useCallback(
+    (id?: number | null) => (id ? (divisiMap.get(id) ?? "—") : "—"),
+    [divisiMap],
+  );
+
+  // Hitung jumlah anggota per divisi untuk pill filter
+  const divisionCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    let withoutDivision = 0;
+    for (const row of rows) {
+      if (row.id_divisi) {
+        const key = String(row.id_divisi);
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      } else {
+        withoutDivision += 1;
+      }
+    }
+    return { counts, withoutDivision };
+  }, [rows]);
+
+  const filteredRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+
+    const matched = rows.filter((row) => {
+      if (divisiFilter === "none" && row.id_divisi) return false;
+      if (
+        divisiFilter !== "all" &&
+        divisiFilter !== "none" &&
+        String(row.id_divisi ?? "") !== divisiFilter
+      ) {
+        return false;
+      }
+
+      if (photoFilter === "with" && !row.foto) return false;
+      if (photoFilter === "without" && row.foto) return false;
+
+      if (q) {
+        const nameMatch = (row.nama ?? "").toLowerCase().includes(q);
+        const nimMatch = (row.nim ?? "").toLowerCase().includes(q);
+        const divMatch = divisiName(row.id_divisi).toLowerCase().includes(q);
+        if (!nameMatch && !nimMatch && !divMatch) return false;
+      }
+
+      return true;
+    });
+
+    return [...matched].sort((a, b) => {
+      switch (sortBy) {
+        case "name-asc":
+          return (a.nama ?? "").localeCompare(b.nama ?? "", "id");
+        case "name-desc":
+          return (b.nama ?? "").localeCompare(a.nama ?? "", "id");
+        case "nim-asc":
+          return (a.nim ?? "").localeCompare(b.nim ?? "", "id", {
+            numeric: true,
+          });
+        case "newest":
+          return (b.id_anggota ?? 0) - (a.id_anggota ?? 0);
+      }
+    });
+  }, [rows, divisiFilter, photoFilter, search, sortBy, divisiName]);
+
+  const hasActiveFilters =
+    search.trim() !== "" ||
+    divisiFilter !== "all" ||
+    photoFilter !== "all" ||
+    sortBy !== "name-asc";
+
+  function resetFilters() {
+    setSearch("");
+    setDivisiFilter("all");
+    setPhotoFilter("all");
+    setSortBy("name-asc");
+  }
 
   function resetForm() {
     setValues({});
@@ -80,6 +207,9 @@ export default function AnggotaManager() {
 
   function startCreate() {
     resetForm();
+    if (divisiFilter !== "all" && divisiFilter !== "none") {
+      setValues({ id_divisi: divisiFilter });
+    }
     setNotice(null);
     setEditorOpen(true);
   }
@@ -119,9 +249,7 @@ export default function AnggotaManager() {
       }
       setEditorOpen(false);
       resetForm();
-      setLoading(true);
-      await loadRows(search);
-      setLoading(false);
+      await loadRows();
     } catch (saveError) {
       setError(
         saveError instanceof Error ? saveError.message : "Data gagal disimpan.",
@@ -137,11 +265,12 @@ export default function AnggotaManager() {
     const isImage = file.type.startsWith("image/");
     const isHeic = /\.(heic|heif)$/i.test(file.name);
     if (!isImage && !isHeic) {
-      setError("File harus berupa gambar (JPG, PNG, SVG, HEIC, dan sejenisnya).");
+      setError(
+        "File harus berupa gambar (JPG, PNG, SVG, HEIC, dan sejenisnya).",
+      );
       return;
     }
 
-    // Konversi HEIC/HEIF -> JPEG agar preview tampil di semua browser.
     let source: Blob = file;
     let label = file.name;
     if (isHeic || file.type === "image/heic" || file.type === "image/heif") {
@@ -168,7 +297,9 @@ export default function AnggotaManager() {
       setValues((current) => ({ ...current, foto: url }));
     } catch (uploadError) {
       setError(
-        uploadError instanceof Error ? uploadError.message : "Upload foto gagal.",
+        uploadError instanceof Error
+          ? uploadError.message
+          : "Upload foto gagal.",
       );
     }
   }
@@ -184,12 +315,12 @@ export default function AnggotaManager() {
       await deleteAdminResource("/anggota", id);
       setNotice("Anggota berhasil dihapus.");
       setDeleteTarget(null);
-      setLoading(true);
-      await loadRows(search);
-      setLoading(false);
+      await loadRows();
     } catch (deleteError) {
       setError(
-        deleteError instanceof Error ? deleteError.message : "Data gagal dihapus.",
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Data gagal dihapus.",
       );
     } finally {
       setDeleting(false);
@@ -204,8 +335,13 @@ export default function AnggotaManager() {
           <h1>{definition.title}</h1>
           <p>{definition.description}</p>
         </div>
-        <button className="admin-primary-button" onClick={startCreate} type="button">
-          <span aria-hidden="true">＋</span> Tambah data
+        <button
+          className="admin-primary-button"
+          onClick={startCreate}
+          type="button"
+        >
+          <PlusIcon className="h-4 w-4 shrink-0" />
+          <span>Tambah anggota</span>
         </button>
       </div>
 
@@ -220,9 +356,69 @@ export default function AnggotaManager() {
         </p>
       )}
 
+      {/* ===== Pill Filter Cepat per Divisi ===== */}
+      {!loading && divisiList.length > 0 && (
+        <div
+          aria-label="Filter anggota berdasarkan divisi"
+          className="admin-filter-pills"
+          role="tablist"
+        >
+          <button
+            aria-selected={divisiFilter === "all"}
+            className={`admin-filter-pill${divisiFilter === "all" ? " is-active" : ""}`}
+            onClick={() => setDivisiFilter("all")}
+            role="tab"
+            type="button"
+          >
+            <span>Semua</span>
+            <span className="admin-pill-count">{rows.length}</span>
+          </button>
+
+          {divisiList.map((divisi) => {
+            const key = String(divisi.id_divisi);
+            const count = divisionCounts.counts.get(key) ?? 0;
+            return (
+              <button
+                aria-selected={divisiFilter === key}
+                className={`admin-filter-pill${divisiFilter === key ? " is-active" : ""}`}
+                key={divisi.id_divisi}
+                onClick={() => setDivisiFilter(key)}
+                role="tab"
+                type="button"
+              >
+                <span>{divisi.nama_divisi}</span>
+                <span className="admin-pill-count">{count}</span>
+              </button>
+            );
+          })}
+
+          {divisionCounts.withoutDivision > 0 && (
+            <button
+              aria-selected={divisiFilter === "none"}
+              className={`admin-filter-pill${divisiFilter === "none" ? " is-active" : ""}`}
+              onClick={() => setDivisiFilter("none")}
+              role="tab"
+              type="button"
+            >
+              <span>Tanpa divisi</span>
+              <span className="admin-pill-count">
+                {divisionCounts.withoutDivision}
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* ===== Modal Tambah/Edit ===== */}
       {editorOpen && (
-        <div className="admin-modal-overlay" role="dialog" aria-modal="true">
+        <div
+          className="admin-modal-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditorOpen(false);
+          }}
+          role="dialog"
+          aria-modal="true"
+        >
           <form className="admin-modal anggota-form" onSubmit={handleSubmit}>
             <div className="admin-form-heading">
               <div>
@@ -237,7 +433,7 @@ export default function AnggotaManager() {
                 onClick={() => setEditorOpen(false)}
                 type="button"
               >
-                ×
+                <XIcon className="h-4 w-4" />
               </button>
             </div>
 
@@ -257,7 +453,10 @@ export default function AnggotaManager() {
                   id="resource-nama"
                   maxLength={100}
                   onChange={(event) =>
-                    setValues((current) => ({ ...current, nama: event.target.value }))
+                    setValues((current) => ({
+                      ...current,
+                      nama: event.target.value,
+                    }))
                   }
                   placeholder="Nama lengkap"
                   required
@@ -268,15 +467,17 @@ export default function AnggotaManager() {
               <label className="admin-field" htmlFor="resource-nim">
                 <span className="anggota-field-head">
                   <span>NIM</span>
-                  <em aria-hidden="true">*</em>
                 </span>
                 <input
                   id="resource-nim"
                   maxLength={30}
                   onChange={(event) =>
-                    setValues((current) => ({ ...current, nim: event.target.value }))
+                    setValues((current) => ({
+                      ...current,
+                      nim: event.target.value,
+                    }))
                   }
-                  placeholder="NIM"
+                  placeholder="NIM mahasiswa"
                   value={values.nim ?? ""}
                 />
               </label>
@@ -294,6 +495,7 @@ export default function AnggotaManager() {
                       id_divisi: event.target.value,
                     }))
                   }
+                  required
                   value={values.id_divisi ?? ""}
                 >
                   <option value="">Pilih divisi</option>
@@ -308,29 +510,38 @@ export default function AnggotaManager() {
               <div className="admin-field">
                 <span className="anggota-field-head">
                   <span>Upload Foto</span>
-                  <em aria-hidden="true">*</em>
                 </span>
                 <div className="anggota-upload-control">
                   {values.foto ? (
                     <div className="anggota-upload-info">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img alt="Pratinjau foto" className="anggota-upload-thumb" src={values.foto} />
-                      <span className="anggota-upload-filename">{fotoName || "foto"}</span>
+                      <img
+                        alt="Pratinjau foto"
+                        className="anggota-upload-thumb"
+                        src={values.foto}
+                      />
+                      <span className="anggota-upload-filename">
+                        {fotoName || "foto"}
+                      </span>
                     </div>
                   ) : (
-                    <span className="anggota-upload-placeholder">Belum ada foto</span>
+                    <span className="anggota-upload-placeholder">
+                      Belum ada foto
+                    </span>
                   )}
-                  <button
-                    aria-label="Hapus foto"
-                    className="anggota-clear-btn"
-                    onClick={() => {
-                      setValues((current) => ({ ...current, foto: "" }));
-                      setFotoName("");
-                    }}
-                    type="button"
-                  >
-                    ×
-                  </button>
+                  {values.foto && (
+                    <button
+                      aria-label="Hapus foto"
+                      className="anggota-clear-btn"
+                      onClick={() => {
+                        setValues((current) => ({ ...current, foto: "" }));
+                        setFotoName("");
+                      }}
+                      type="button"
+                    >
+                      <XIcon className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                   <label className="anggota-photo-btn">
                     Pilih foto
                     <input
@@ -352,7 +563,11 @@ export default function AnggotaManager() {
               >
                 Batal
               </button>
-              <button className="admin-primary-button" disabled={saving} type="submit">
+              <button
+                className="admin-primary-button"
+                disabled={saving}
+                type="submit"
+              >
                 {saving ? "Menyimpan…" : "Simpan"}
               </button>
             </div>
@@ -362,7 +577,14 @@ export default function AnggotaManager() {
 
       {/* ===== Modal Konfirmasi Hapus ===== */}
       {deleteTarget && (
-        <div className="admin-modal-overlay" role="dialog" aria-modal="true">
+        <div
+          className="admin-modal-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDeleteTarget(null);
+          }}
+          role="dialog"
+          aria-modal="true"
+        >
           <div className="admin-modal admin-confirm-modal">
             <div className="admin-form-heading">
               <div>
@@ -375,13 +597,13 @@ export default function AnggotaManager() {
                 onClick={() => setDeleteTarget(null)}
                 type="button"
               >
-                ×
+                <XIcon className="h-4 w-4" />
               </button>
             </div>
             <p className="admin-confirm-text">
               Yakin ingin menghapus anggota{" "}
-              <strong>{deleteTarget.nama ?? "ini"}?</strong> Tindakan ini tidak dapat
-              dibatalkan.
+              <strong>{deleteTarget.nama ?? "ini"}?</strong> Tindakan ini tidak
+              dapat dibatalkan.
             </p>
             <div className="admin-form-actions">
               <button
@@ -404,31 +626,83 @@ export default function AnggotaManager() {
         </div>
       )}
 
-      {/* ===== Tabel ===== */}
+      {/* ===== Tabel & Toolbar Filter ===== */}
       <div className="admin-table-card">
-        <form
-          className="admin-table-toolbar"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setError(null);
-            setLoading(true);
-            void loadRows(search);
-          }}
-        >
+        <div className="admin-table-toolbar admin-table-toolbar--rich">
           <div>
-            <h2>Semua data</h2>
-            <span>{loading ? "Memuat…" : `${rows.length} item ditampilkan`}</span>
+            <h2>Daftar anggota</h2>
+            <span>
+              {loading
+                ? "Memuat…"
+                : hasActiveFilters
+                  ? `Menampilkan ${filteredRows.length} dari ${rows.length} anggota`
+                  : `${rows.length} anggota terdaftar`}
+            </span>
           </div>
-          <div className="admin-search">
-            <input
-              aria-label="Cari anggota"
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari data"
-              value={search}
-            />
-            <SearchIcon />
+
+          <div className="admin-toolbar-controls">
+            {/* Pencarian Langsung */}
+            <div className="admin-search">
+              <SearchIcon />
+              <input
+                aria-label="Cari nama, NIM, atau divisi"
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Cari nama, NIM, divisi…"
+                value={search}
+              />
+              {search && (
+                <button
+                  aria-label="Bersihkan pencarian"
+                  className="admin-search-clear"
+                  onClick={() => setSearch("")}
+                  type="button"
+                >
+                  <XIcon className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Filter Foto */}
+            <select
+              aria-label="Filter status foto"
+              className="admin-toolbar-select"
+              onChange={(event) =>
+                setPhotoFilter(event.target.value as PhotoFilter)
+              }
+              value={photoFilter}
+            >
+              <option value="all">Semua foto</option>
+              <option value="with">Sudah ada foto</option>
+              <option value="without">Belum ada foto</option>
+            </select>
+
+            {/* Urutkan */}
+            <select
+              aria-label="Urutkan anggota"
+              className="admin-toolbar-select"
+              onChange={(event) =>
+                setSortBy(event.target.value as SortOption)
+              }
+              value={sortBy}
+            >
+              <option value="name-asc">Urut: Nama A–Z</option>
+              <option value="name-desc">Urut: Nama Z–A</option>
+              <option value="nim-asc">Urut: NIM</option>
+              <option value="newest">Urut: Terbaru</option>
+            </select>
+
+            {hasActiveFilters && (
+              <button
+                className="admin-reset-filter-btn"
+                onClick={resetFilters}
+                type="button"
+              >
+                <XIcon className="h-3.5 w-3.5" />
+                <span>Reset</span>
+              </button>
+            )}
           </div>
-        </form>
+        </div>
 
         <div className="admin-table-scroll">
           <table className="admin-table">
@@ -442,30 +716,41 @@ export default function AnggotaManager() {
               </tr>
             </thead>
             <tbody>
-              {!loading && rows.length === 0 && (
+              {!loading && filteredRows.length === 0 && (
                 <tr>
                   <td className="admin-empty-cell" colSpan={5}>
-                    Belum ada data untuk ditampilkan.
+                    {hasActiveFilters
+                      ? "Tidak ada anggota yang sesuai dengan filter atau pencarian."
+                      : "Belum ada data anggota untuk ditampilkan."}
                   </td>
                 </tr>
               )}
-              {rows.map((row) => (
+              {filteredRows.map((row) => (
                 <tr key={row.id_anggota}>
                   <td>
                     {row.foto ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        alt="Foto"
+                        alt={row.nama ?? "Foto anggota"}
                         className="anggota-table-thumb"
                         src={row.foto}
                       />
                     ) : (
-                      <span className="admin-avatar">—</span>
+                      <span
+                        aria-hidden="true"
+                        className="admin-avatar admin-avatar--table"
+                      >
+                        {getInitial(row.nama)}
+                      </span>
                     )}
                   </td>
-                  <td>{row.nama ?? "—"}</td>
-                  <td>{row.nim ?? "—"}</td>
-                  <td>{divisiName(row.id_divisi)}</td>
+                  <td className="admin-cell-strong">{row.nama ?? "—"}</td>
+                  <td className="admin-cell-mono">{row.nim ?? "—"}</td>
+                  <td>
+                    <span className="admin-badge admin-badge--neutral">
+                      {divisiName(row.id_divisi)}
+                    </span>
+                  </td>
                   <td>
                     <div className="admin-row-actions">
                       <EditAction onClick={() => startEdit(row)} />

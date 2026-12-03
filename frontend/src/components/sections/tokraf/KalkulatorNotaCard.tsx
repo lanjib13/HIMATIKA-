@@ -357,7 +357,7 @@ export default function KalkulatorNotaCard({
       </form>
 
       {/* Ringkasan Item */}
-      <div className="mt-5 rounded-[18px] border border-[#630100]/10 bg-white/75 p-4">
+      <div className="mt-5 rounded-lg border border-[#630100]/10 bg-white/75 p-4">
         <p className="text-[10px] font-bold tracking-wider text-neutral-400 uppercase">
           Ringkasan Item Pesanan
         </p>
@@ -435,7 +435,7 @@ export default function KalkulatorNotaCard({
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Catatan Tambahan (Ukuran, Sablon, Logo, Deadline)"
-          className="w-full resize-none rounded-[18px] border border-[#630100]/15 bg-white/85 px-4 py-2.5 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#630100] focus:outline-none"
+          className="w-full resize-none rounded-lg border border-[#630100]/15 bg-white/85 px-4 py-2.5 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#630100] focus:outline-none"
         />
       </div>
 
