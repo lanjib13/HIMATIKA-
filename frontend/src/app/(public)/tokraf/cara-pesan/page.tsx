@@ -1,5 +1,5 @@
-import TokrafInfoPage from "@/components/sections/tokraf/TokrafInfoPage";
+import TokrafCaraPesanPage from "@/components/sections/tokraf/TokrafCaraPesanPage";
 
 export default function TokrafHowToOrderPage() {
-  return <TokrafInfoPage page="cara-pesan" />;
+  return <TokrafCaraPesanPage />;
 }

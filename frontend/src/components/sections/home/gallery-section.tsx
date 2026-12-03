@@ -8,8 +8,10 @@ import { formatDate, ResourceStatus } from "@/components/ui/ResourceStatus";
 import { useApiResource } from "@/hooks/use-api-resource";
 
 export default function GallerySection() {
-  const loadGallery = useCallback(() => getGaleri(), []);
+  const loadGallery = useCallback(() => getGaleri(100), []);
   const gallery = useApiResource(loadGallery);
+  const items = gallery.data?.slice(0, 3) ?? [];
+  const hasMore = (gallery.data?.length ?? 0) > 3;
 
   return (
     <section
@@ -19,14 +21,13 @@ export default function GallerySection() {
     >
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Momen HIMATIKA</p>
-          <h2 id="gallery-title">Cerita dalam gambar.</h2>
+          <p className="eyebrow">Galeri</p>
+          <h2 id="gallery-title">Galeri HIMATIKA</h2>
         </div>
-        <span className="section-index">GALERI</span>
       </div>
       {gallery.data?.length ? (
         <div className="gallery-grid">
-          {gallery.data.map((photo) => (
+          {items.map((photo) => (
             <Link
               className="gallery-card"
               href={`/galeri/${photo.id_galeri}`}
@@ -57,6 +58,13 @@ export default function GallerySection() {
           error={gallery.error}
           loading={gallery.loading}
         />
+      )}
+      {hasMore && (
+        <div className="section-all-actions">
+          <Link className="section-all-button" href="/galeri">
+            Lihat semua galeri
+          </Link>
+        </div>
       )}
     </section>
   );

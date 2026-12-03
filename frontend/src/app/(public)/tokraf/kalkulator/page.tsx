@@ -1,5 +1,5 @@
-import TokrafCalculator from "@/components/sections/tokraf/TokrafCalculator";
+import TokrafKalkulatorPage from "@/components/sections/tokraf/TokrafKalkulatorPage";
 
-export default function TokrafCalculatorPage() {
-  return <TokrafCalculator />;
+export default function TokrafKalkulatorRoute() {
+  return <TokrafKalkulatorPage />;
 }

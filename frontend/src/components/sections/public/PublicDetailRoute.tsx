@@ -1,32 +1,29 @@
-import { Suspense, use } from "react";
-import { notFound } from "next/navigation";
-import PublicDetailPage from "./PublicDetailPage";
+import { Suspense } from "react";
+import PublicDetailRouteClient from "./PublicDetailRouteClient";
 import type { PublicCollectionKind } from "@/lib/api/public-content";
 
 export default function PublicDetailRoute({
-  params,
   kind,
+  params,
 }: {
-  params: Promise<{ id: string }>;
   kind: PublicCollectionKind;
+  params: Promise<{ id?: string; slug?: string }>;
 }) {
   return (
     <Suspense fallback={<div className="public-interior">Memuat detail…</div>}>
-      <ResolvedPublicDetail params={params} kind={kind} />
+      <ResolvedPublicDetail kind={kind} params={params} />
     </Suspense>
   );
 }
 
-function ResolvedPublicDetail({
-  params,
+async function ResolvedPublicDetail({
   kind,
+  params,
 }: {
-  params: Promise<{ id: string }>;
   kind: PublicCollectionKind;
+  params: Promise<{ id?: string; slug?: string }>;
 }) {
-  const { id } = use(params);
-  const numericId = Number(id);
-  if (!Number.isSafeInteger(numericId) || numericId < 1) notFound();
-
-  return <PublicDetailPage kind={kind} id={numericId} />;
+  const resolved = await params;
+  const param = resolved?.slug ?? resolved?.id ?? "";
+  return <PublicDetailRouteClient kind={kind} param={param} />;
 }

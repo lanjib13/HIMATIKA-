@@ -56,8 +56,11 @@ export default function TokrafVariantsPage() {
                   ))}
                 </div>
               </div>
-              <Link className="admin-secondary-button" href="/dashboard/tokraf/produk">
-                Edit data produk ↗
+              <Link
+                className="admin-secondary-button"
+                href={`/dashboard/tokraf/produk/${product.id_produk}`}
+              >
+                Buka detail produk ↗
               </Link>
             </article>
           ))}

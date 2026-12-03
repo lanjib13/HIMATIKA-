@@ -854,6 +854,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/event": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mendapatkan daftar event yang terbit
+         * @description Endpoint publik hanya mengembalikan data dengan status terbit.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    page?: components["parameters"]["Page"];
+                    limit?: components["parameters"]["Limit"];
+                    search?: components["parameters"]["Search"];
+                    /** @description Filter status hanya berlaku untuk admin. */
+                    status?: "draf" | "terbit";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: components["responses"]["PaginatedEvent"];
+            };
+        };
+        put?: never;
+        /** Menambahkan event */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EventInput"];
+                };
+            };
+            responses: {
+                /** @description Event berhasil ditambahkan */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Success"] & {
+                            data?: components["schemas"]["Event"];
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                422: components["responses"]["ValidationError"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        /** Mendapatkan detail event */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Detail event */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Success"] & {
+                            data?: components["schemas"]["Event"];
+                        };
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        /** Memperbarui event */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EventInput"];
+                };
+            };
+            responses: {
+                /** @description Event berhasil diperbarui */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Success"] & {
+                            data?: components["schemas"]["Event"];
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        post?: never;
+        /** Menghapus event */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: components["responses"]["SuccessMessage"];
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/galeri": {
         parameters: {
             query?: never;
@@ -982,6 +1136,155 @@ export interface paths {
         };
         post?: never;
         /** Menghapus foto galeri */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: components["responses"]["SuccessMessage"];
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hero": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mendapatkan daftar slide hero */
+        get: {
+            parameters: {
+                query?: {
+                    page?: components["parameters"]["Page"];
+                    limit?: components["parameters"]["Limit"];
+                    search?: components["parameters"]["Search"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: components["responses"]["PaginatedHero"];
+            };
+        };
+        put?: never;
+        /** Menambahkan slide hero */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["HeroSlideInput"];
+                };
+            };
+            responses: {
+                /** @description Slide hero berhasil ditambahkan */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Success"] & {
+                            data?: components["schemas"]["HeroSlide"];
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                422: components["responses"]["ValidationError"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hero/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        /** Mendapatkan detail slide hero */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Detail slide hero */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Success"] & {
+                            data?: components["schemas"]["HeroSlide"];
+                        };
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        /** Memperbarui slide hero */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["HeroSlideInput"];
+                };
+            };
+            responses: {
+                /** @description Slide hero berhasil diperbarui */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Success"] & {
+                            data?: components["schemas"]["HeroSlide"];
+                        };
+                    };
+                };
+                401: components["responses"]["Unauthorized"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        post?: never;
+        /** Menghapus slide hero */
         delete: {
             parameters: {
                 query?: never;
@@ -2045,6 +2348,43 @@ export interface components {
              */
             status: "draf" | "terbit";
         };
+        Event: {
+            /** Format: int64 */
+            id_event?: number;
+            judul?: string;
+            slug?: string;
+            deskripsi?: string | null;
+            gambar_sampul?: string | null;
+            lokasi?: string | null;
+            /** Format: date-time */
+            waktu_mulai?: string;
+            /** Format: date-time */
+            waktu_selesai?: string | null;
+            link_pendaftaran?: string | null;
+            /** @enum {string} */
+            status?: "draf" | "terbit";
+            /** Format: uuid */
+            created_by?: string | null;
+            /** Format: date-time */
+            created_at?: string;
+        };
+        EventInput: {
+            judul: string;
+            slug: string;
+            deskripsi?: string | null;
+            gambar_sampul?: string | null;
+            lokasi?: string | null;
+            /** Format: date-time */
+            waktu_mulai: string;
+            /** Format: date-time */
+            waktu_selesai?: string | null;
+            link_pendaftaran?: string | null;
+            /**
+             * @default draf
+             * @enum {string}
+             */
+            status: "draf" | "terbit";
+        };
         Galeri: {
             /** Format: int64 */
             id_galeri?: number;
@@ -2064,6 +2404,28 @@ export interface components {
             gambar: string;
             /** Format: date */
             tanggal_kegiatan?: string | null;
+        };
+        HeroSlide: {
+            /** Format: int64 */
+            id_hero_slide?: number;
+            judul?: string;
+            deskripsi_singkat?: string | null;
+            gambar?: string;
+            urutan?: number;
+            aktif?: boolean;
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        HeroSlideInput: {
+            judul: string;
+            deskripsi_singkat?: string | null;
+            gambar: string;
+            /** @default 0 */
+            urutan: number;
+            /** @default true */
+            aktif: boolean;
         };
         Prestasi: {
             /** Format: int64 */
@@ -2095,13 +2457,17 @@ export interface components {
             jabatan?: string;
             urutan?: number;
             periode?: string;
+            anggota?: {
+                nama?: string;
+                nim?: string | null;
+                foto?: string | null;
+            };
         };
         StrukturInput: {
             /** Format: int64 */
             id_anggota: number;
             jabatan: string;
-            /** @default 0 */
-            urutan: number;
+            urutan?: number | null;
             /** @example 2026/2027 */
             periode: string;
         };
@@ -2323,6 +2689,17 @@ export interface components {
                 };
             };
         };
+        /** @description Daftar event */
+        PaginatedEvent: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["PaginatedResponse"] & {
+                    data?: components["schemas"]["Event"][];
+                };
+            };
+        };
         /** @description Daftar galeri */
         PaginatedGaleri: {
             headers: {
@@ -2331,6 +2708,17 @@ export interface components {
             content: {
                 "application/json": components["schemas"]["PaginatedResponse"] & {
                     data?: components["schemas"]["Galeri"][];
+                };
+            };
+        };
+        /** @description Daftar slide hero */
+        PaginatedHero: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["PaginatedResponse"] & {
+                    data?: components["schemas"]["HeroSlide"][];
                 };
             };
         };

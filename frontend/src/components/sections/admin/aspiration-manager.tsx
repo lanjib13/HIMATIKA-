@@ -8,6 +8,7 @@ import {
   updateAspirationStatus,
 } from "@/lib/api/admin";
 import type { components } from "@/lib/api/schema";
+import { DeleteAction } from "./admin-action-buttons";
 
 type Aspiration = components["schemas"]["Aspirasi"];
 type AspirationStatus = NonNullable<Aspiration["status"]>;
@@ -30,6 +31,8 @@ export default function AspirationManager() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Aspiration | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadItems = useCallback(async (status: string) => {
     try {
@@ -86,22 +89,30 @@ export default function AspirationManager() {
     void changeStatus(id, status);
   }
 
-  async function deleteItem(item: Aspiration) {
+  function requestDelete(item: Aspiration) {
     if (item.id_aspirasi === undefined) {
       setError("ID aspirasi tidak tersedia.");
       return;
     }
-    if (!window.confirm("Hapus aspirasi ini? Tindakan ini tidak dapat dibatalkan.")) {
-      return;
-    }
+    setNotice(null);
+    setError(null);
+    setDeleteTarget(item);
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget || deleteTarget.id_aspirasi === undefined) return;
+    setDeleting(true);
     setError(null);
     setNotice(null);
     try {
-      await removeAspiration(item.id_aspirasi);
+      await removeAspiration(deleteTarget.id_aspirasi);
       setNotice("Aspirasi berhasil dihapus.");
+      setDeleteTarget(null);
       await loadItems(statusFilter);
     } catch (deleteError) {
       setError(getErrorMessage(deleteError));
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -135,7 +146,7 @@ export default function AspirationManager() {
         </label>
       </div>
 
-      {error && (
+      {!deleteTarget && error && (
         <p className="admin-alert" role="alert">
           {error}
         </p>
@@ -144,6 +155,54 @@ export default function AspirationManager() {
         <p className="admin-success" role="status">
           {notice}
         </p>
+      )}
+
+      {deleteTarget && (
+        <div className="admin-modal-overlay" role="dialog" aria-modal="true">
+          <div className="admin-modal admin-confirm-modal">
+            <div className="admin-form-heading">
+              <div>
+                <span className="admin-eyebrow">HAPUS DATA</span>
+                <h2>Konfirmasi hapus</h2>
+              </div>
+              <button
+                aria-label="Tutup"
+                className="admin-icon-button"
+                onClick={() => setDeleteTarget(null)}
+                type="button"
+              >
+                ×
+              </button>
+            </div>
+            <p className="admin-confirm-text">
+              Yakin ingin menghapus aspirasi dari{" "}
+              <strong>{deleteTarget.nama || "pengunjung"}?</strong> Tindakan ini
+              tidak dapat dibatalkan.
+            </p>
+            {error && (
+              <p className="admin-alert" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="admin-form-actions">
+              <button
+                className="admin-secondary-button"
+                onClick={() => setDeleteTarget(null)}
+                type="button"
+              >
+                Batal
+              </button>
+              <button
+                className="admin-primary-button is-danger"
+                disabled={deleting}
+                onClick={() => void confirmDelete()}
+                type="button"
+              >
+                {deleting ? "Menghapus…" : "Hapus"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {loading ? (
@@ -197,13 +256,7 @@ export default function AspirationManager() {
                       ))}
                     </select>
                   </label>
-                  <button
-                    className="admin-text-button is-danger"
-                    onClick={() => void deleteItem(item)}
-                    type="button"
-                  >
-                    Hapus
-                  </button>
+                  <DeleteAction onClick={() => requestDelete(item)} />
                 </div>
               </div>
             </article>

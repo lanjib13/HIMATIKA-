@@ -11,6 +11,7 @@
     "api:types": "openapi-typescript openapi/himatika_openapi.yaml -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
+    "heic2any": "^0.0.4",
     "next": "16.4.5",
     "openapi-fetch": "^0.17.0",
     "react": "19.3.0",
