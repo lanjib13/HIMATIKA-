@@ -7,7 +7,14 @@ import {
   countPrestasi,
   countProker,
 } from "@/lib/api/queries";
+import {
+  AwardIcon,
+  GraduationCapIcon,
+  LayersIcon,
+  RocketIcon,
+} from "@/components/ui/Icons";
 import { useApiResource } from "@/hooks/use-api-resource";
+import { useSectionParallax } from "@/hooks/use-parallax";
 import { useOrganizationProfile } from "./profile-context";
 
 function splitMisi(misi?: string): string[] {
@@ -77,6 +84,7 @@ function CountUp({
 }
 
 export default function AboutSection() {
+  const statsParallaxRef = useSectionParallax<HTMLDivElement>(26);
   const profile = useOrganizationProfile();
   const visi = profile.data?.visi;
   const misi = splitMisi(profile.data?.misi ?? undefined);
@@ -92,10 +100,30 @@ export default function AboutSection() {
   const prestasiRes = useApiResource(loadPrestasi);
 
   const statCards = [
-    { label: "Divisi", value: divisiRes.data ?? 0, loading: divisiRes.loading },
-    { label: "Proker", value: prokerRes.data ?? 0, loading: prokerRes.loading },
-    { label: "Anggota", value: anggotaRes.data ?? 0, loading: anggotaRes.loading },
-    { label: "Prestasi", value: prestasiRes.data ?? 0, loading: prestasiRes.loading },
+    {
+      label: "Divisi",
+      value: divisiRes.data ?? 0,
+      loading: divisiRes.loading,
+      Icon: LayersIcon,
+    },
+    {
+      label: "Proker",
+      value: prokerRes.data ?? 0,
+      loading: prokerRes.loading,
+      Icon: RocketIcon,
+    },
+    {
+      label: "Anggota",
+      value: anggotaRes.data ?? 0,
+      loading: anggotaRes.loading,
+      Icon: GraduationCapIcon,
+    },
+    {
+      label: "Prestasi",
+      value: prestasiRes.data ?? 0,
+      loading: prestasiRes.loading,
+      Icon: AwardIcon,
+    },
   ];
 
   return (
@@ -104,7 +132,6 @@ export default function AboutSection() {
         <div className="lg:col-span-6">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">Tentang</p>
               <h2 id="tentang-title">Mengenal HIMATIKA</h2>
             </div>
           </div>
@@ -135,19 +162,28 @@ export default function AboutSection() {
           </ul>
         </div>
 
-        <div className="grid max-w-md grid-cols-4 gap-2 lg:col-span-6">
-          {statCards.map((card) => (
+        <div
+          className="parallax-layer grid w-full grid-cols-2 gap-4 sm:gap-5 lg:col-span-6 lg:max-w-[540px] lg:justify-self-end"
+          ref={statsParallaxRef}
+        >
+          {statCards.map(({ label, value, loading, Icon }) => (
             <div
-              key={card.label}
-              className="glass-card p-3 text-center transition-transform duration-300 hover:-translate-y-1"
+              key={label}
+              className="glass-card flex flex-col items-start p-6 text-left transition-transform duration-300 hover:-translate-y-1 sm:p-7"
             >
+              <span
+                aria-hidden="true"
+                className="mb-4 flex h-11 w-11 items-center justify-center rounded-[10px] bg-[#630100] text-white shadow-sm"
+              >
+                <Icon className="h-5 w-5" />
+              </span>
               <CountUp
-                className="font-display text-4xl font-normal leading-none text-[#630100]"
-                loading={card.loading}
-                value={card.value}
+                className="font-display text-4xl font-normal leading-none tracking-tight text-[#630100] sm:text-[44px]"
+                loading={loading}
+                value={value}
               />
-              <p className="mt-2 text-[10px] font-medium leading-tight text-neutral-500">
-                {card.label}
+              <p className="mt-2 text-xs font-medium leading-tight text-neutral-500 sm:text-[13px]">
+                {label}
               </p>
             </div>
           ))}

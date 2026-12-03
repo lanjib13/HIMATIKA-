@@ -71,7 +71,7 @@ export default function TokrafTentangPage() {
             />
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-[18px] border border-[#630100]/15 bg-white/75 p-4 text-center">
+              <div className="rounded-lg border border-[#630100]/15 bg-white/75 p-4 text-center">
                 <p className="font-display text-3xl text-[#630100]">
                   {activeCount}
                 </p>
@@ -79,7 +79,7 @@ export default function TokrafTentangPage() {
                   Katalog Tersedia
                 </p>
               </div>
-              <div className="rounded-[18px] border border-[#630100]/15 bg-white/75 p-4 text-center">
+              <div className="rounded-lg border border-[#630100]/15 bg-white/75 p-4 text-center">
                 <p className="font-display text-3xl text-[#630100]">
                   {categories.length}
                 </p>

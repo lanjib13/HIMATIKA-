@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRightIcon } from "@/components/ui/Icons";
 import type { components } from "@/lib/api/schema";
 import { formatRupiah } from "./demo-store";
 
@@ -42,7 +43,10 @@ export default function ProductCard({
         </div>
         <h3>{product.nama}</h3>
         <strong>{formatRupiah(startingPrice)}</strong>
-        <span className="tokraf-card-link">Lihat detail ↗</span>
+        <span className="tokraf-card-link">
+          <span>Lihat detail</span>
+          <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0" />
+        </span>
       </div>
     </Link>
   );

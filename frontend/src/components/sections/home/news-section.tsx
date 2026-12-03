@@ -20,7 +20,6 @@ export default function NewsSection() {
     >
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Berita</p>
           <h2 id="news-title">Berita HIMATIKA</h2>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import Button from "@/components/ui/Button";
+import { ArrowRightIcon } from "@/components/ui/Icons";
 import {
   useTokrafStore,
   formatRupiah,
@@ -51,10 +52,7 @@ export default function TokrafHomePage() {
 
         {/* Header Compact */}
         <div className="mb-6">
-          <span className="type-eyebrow inline-flex items-center rounded-full bg-[#630100]/10 px-3.5 py-1 text-[#630100]">
-            Ekonomi Kreatif HIMATIKA
-          </span>
-          <h1 className="type-h1 font-display mt-3 tracking-wide text-[#630100] uppercase">
+          <h1 className="type-h1 font-display tracking-wide text-[#630100] uppercase">
             {profile.nama_toko || "TOKRAF - TOKO KREATIF HIMATIKA"}
           </h1>
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-neutral-600 sm:text-sm">
@@ -197,7 +195,7 @@ export default function TokrafHomePage() {
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#630100] transition-all hover:gap-2.5"
               >
                 <span>Lihat Semua Katalog</span>
-                <span aria-hidden="true">&rarr;</span>
+                <ArrowRightIcon className="h-3.5 w-3.5 shrink-0" />
               </Link>
             </div>
           </div>

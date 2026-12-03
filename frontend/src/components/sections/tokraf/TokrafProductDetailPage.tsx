@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { ArrowLeftIcon } from "@/components/ui/Icons";
 import { useTokrafDemoStore, formatRupiah } from "./demo-store";
 import { ProductMonogram } from "./tokraf-subnav";
 import type { TokrafProductInput } from "@/lib/api/tokraf";
@@ -145,7 +146,8 @@ export default function TokrafProductDetailPage() {
             : storageError ?? "Memuat data produk…"}
         </p>
         <Link className="admin-secondary-button" href="/dashboard/tokraf/produk">
-          ← Kembali ke produk
+          <ArrowLeftIcon className="h-3.5 w-3.5 shrink-0" />
+          <span>Kembali ke produk</span>
         </Link>
       </section>
     );
@@ -273,7 +275,8 @@ export default function TokrafProductDetailPage() {
           <p>Kelola opsi varian dan harga berjenjang produk ini.</p>
         </div>
         <Link className="admin-secondary-button" href="/dashboard/tokraf/produk">
-          ← Kembali
+          <ArrowLeftIcon className="h-3.5 w-3.5 shrink-0" />
+          <span>Kembali</span>
         </Link>
       </header>
 

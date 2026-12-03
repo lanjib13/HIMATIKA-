@@ -2,70 +2,177 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback } from "react";
-import { getGaleri } from "@/lib/api/queries";
+import { useCallback, useMemo } from "react";
+import { getGaleri, type Galeri } from "@/lib/api/queries";
 import { formatDate, ResourceStatus } from "@/components/ui/ResourceStatus";
 import { useApiResource } from "@/hooks/use-api-resource";
+import { useSectionParallax } from "@/hooks/use-parallax";
+import { ArrowRightIcon } from "@/components/ui/Icons";
+
+/**
+ * Mengisi satu baris strip agar selalu cukup panjang melampaui layar lebar
+ * untuk loop geser otomatis yang mulus tanpa patahan.
+ */
+function expandRow(items: Galeri[], minCount = 8): Galeri[] {
+  if (!items.length) return [];
+  const result: Galeri[] = [];
+  while (result.length < minCount) {
+    result.push(...items);
+  }
+  return result;
+}
+
+function GalleryTile({ photo }: { photo: Galeri }) {
+  return (
+    <Link
+      className="gallery-tile group"
+      href={`/galeri/${photo.id_galeri}`}
+    >
+      {photo.gambar ? (
+        <Image
+          alt={photo.judul ?? "Foto kegiatan HIMATIKA"}
+          className="gallery-tile-img"
+          fill
+          sizes="(max-width: 640px) 190px, (max-width: 1024px) 250px, 290px"
+          src={photo.gambar}
+          unoptimized
+        />
+      ) : (
+        <div className="gallery-tile-placeholder">
+          <span>{(photo.judul ?? "GL").slice(0, 2).toUpperCase()}</span>
+        </div>
+      )}
+      <div className="gallery-tile-overlay">
+        <span className="gallery-tile-title">
+          {photo.judul ?? "Kegiatan HIMATIKA"}
+        </span>
+        {photo.tanggal_kegiatan && (
+          <time
+            className="gallery-tile-date"
+            dateTime={photo.tanggal_kegiatan}
+          >
+            {formatDate(photo.tanggal_kegiatan)}
+          </time>
+        )}
+      </div>
+    </Link>
+  );
+}
 
 export default function GallerySection() {
+  const wallParallaxRef = useSectionParallax<HTMLDivElement>(16);
   const loadGallery = useCallback(() => getGaleri(100), []);
   const gallery = useApiResource(loadGallery);
-  const items = gallery.data?.slice(0, 3) ?? [];
-  const hasMore = (gallery.data?.length ?? 0) > 3;
+
+  const { topRow, bottomRow } = useMemo(() => {
+    const list = gallery.data ?? [];
+    if (list.length === 0) {
+      return { topRow: [] as Galeri[], bottomRow: [] as Galeri[] };
+    }
+
+    if (list.length >= 6) {
+      const top = list.filter((_, idx) => idx % 2 === 0);
+      const bottom = list.filter((_, idx) => idx % 2 === 1);
+      return {
+        topRow: expandRow(top, 8),
+        bottomRow: expandRow(bottom, 8),
+      };
+    }
+
+    const shift = Math.max(1, Math.ceil(list.length / 2));
+    const shifted = [...list.slice(shift), ...list.slice(0, shift)];
+    return {
+      topRow: expandRow(list, 8),
+      bottomRow: expandRow(shifted, 8),
+    };
+  }, [gallery.data]);
+
+  const count = gallery.data?.length ?? 0;
 
   return (
     <section
       aria-labelledby="gallery-title"
-      className="gallery-section"
+      className="gallery-section gallery-section--strip"
       id="galeri"
     >
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">Galeri</p>
-          <h2 id="gallery-title">Galeri HIMATIKA</h2>
+      <div className="gallery-strip-container">
+        <div className="section-heading">
+          <div>
+            <h2 id="gallery-title">Galeri HIMATIKA</h2>
+          </div>
         </div>
       </div>
-      {gallery.data?.length ? (
-        <div className="gallery-grid">
-          {items.map((photo) => (
-            <Link
-              className="gallery-card"
-              href={`/galeri/${photo.id_galeri}`}
-              key={photo.id_galeri}
-            >
-              {photo.gambar && (
-                <Image
-                  alt={photo.judul ?? "Foto kegiatan HIMATIKA"}
-                  className="gallery-image"
-                  height={420}
-                  src={photo.gambar}
-                  unoptimized
-                  width={640}
-                />
-              )}
-              <h3>{photo.judul ?? "Kegiatan HIMATIKA"}</h3>
-              {photo.tanggal_kegiatan && (
-                <time dateTime={photo.tanggal_kegiatan}>
-                  {formatDate(photo.tanggal_kegiatan)}
-                </time>
-              )}
-            </Link>
-          ))}
+
+      {count > 0 ? (
+        <div
+          aria-label="Koleksi foto kegiatan HIMATIKA"
+          className="gallery-wall parallax-layer"
+          ref={wallParallaxRef}
+        >
+          {/* Baris Atas: Geser otomatis ke kiri */}
+          <div className="gallery-marquee-row">
+            <div className="gallery-marquee-track gallery-marquee-track--left">
+              <div className="gallery-marquee-group">
+                {topRow.map((photo, idx) => (
+                  <GalleryTile
+                    key={`top-a-${photo.id_galeri}-${idx}`}
+                    photo={photo}
+                  />
+                ))}
+              </div>
+              <div aria-hidden="true" className="gallery-marquee-group">
+                {topRow.map((photo, idx) => (
+                  <GalleryTile
+                    key={`top-b-${photo.id_galeri}-${idx}`}
+                    photo={photo}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Baris Bawah: Geser otomatis ke kanan */}
+          <div className="gallery-marquee-row">
+            <div className="gallery-marquee-track gallery-marquee-track--right">
+              <div className="gallery-marquee-group">
+                {bottomRow.map((photo, idx) => (
+                  <GalleryTile
+                    key={`bot-a-${photo.id_galeri}-${idx}`}
+                    photo={photo}
+                  />
+                ))}
+              </div>
+              <div aria-hidden="true" className="gallery-marquee-group">
+                {bottomRow.map((photo, idx) => (
+                  <GalleryTile
+                    key={`bot-b-${photo.id_galeri}-${idx}`}
+                    photo={photo}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       ) : (
-        <ResourceStatus
-          empty="Belum ada foto galeri yang tersedia."
-          error={gallery.error}
-          loading={gallery.loading}
-        />
-      )}
-      {hasMore && (
-        <div className="section-all-actions">
-          <Link className="section-all-button" href="/galeri">
-            Lihat semua galeri
-          </Link>
+        <div className="gallery-strip-container">
+          <ResourceStatus
+            empty="Belum ada foto galeri yang tersedia."
+            error={gallery.error}
+            loading={gallery.loading}
+          />
         </div>
       )}
+
+      {/* {count > 0 && (
+        <div className="gallery-strip-container">
+          <div className="section-all-actions">
+            <Link className="section-all-button" href="/galeri">
+              <span>Lihat semua galeri</span>
+              <ArrowRightIcon className="h-3.5 w-3.5 shrink-0" />
+            </Link>
+          </div>
+        </div>
+      )} */}
     </section>
   );
 }

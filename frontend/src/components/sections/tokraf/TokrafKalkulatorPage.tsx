@@ -274,7 +274,7 @@ function KalkulatorContent() {
 
             {/* Active Product Preview Mini Card */}
             {activeProduct && (
-              <div className="flex flex-col items-start gap-4 rounded-[18px] border border-[#630100]/10 bg-white/60 p-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col items-start gap-4 rounded-lg border border-[#630100]/10 bg-white/60 p-4 sm:flex-row sm:items-center">
                 <div className="w-20 shrink-0">
                   <ProductMonogram
                     nama={activeProduct.nama}
@@ -417,7 +417,7 @@ function KalkulatorContent() {
                           key={tier.min_quantity}
                           type="button"
                           onClick={() => setQuantity(tier.min_quantity)}
-                          className={`cursor-pointer rounded-2xl border p-3 text-left transition ${
+                          className={`cursor-pointer rounded-lg border p-3 text-left transition ${
                             isActiveTier
                               ? "border-[#630100] bg-[#630100]/10 ring-1 ring-[#630100]/25"
                               : "border-[#630100]/15 bg-white/70 hover:border-[#630100]/40"
@@ -475,7 +475,7 @@ function KalkulatorContent() {
             </div>
 
             {/* Ringkasan Item Pesanan */}
-            <div className="mt-5 rounded-[18px] border border-[#630100]/10 bg-white/75 p-4">
+            <div className="mt-5 rounded-lg border border-[#630100]/10 bg-white/75 p-4">
               <p className="text-[10px] font-bold tracking-wider text-neutral-400 uppercase">
                 Ringkasan Item Pesanan
               </p>
@@ -586,7 +586,7 @@ function KalkulatorContent() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Catatan Tambahan (Ukuran, Sablon, Logo, Deadline)"
-                  className="w-full resize-none rounded-[18px] border border-[#630100]/15 bg-white/85 px-4 py-2.5 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#630100] focus:outline-none sm:text-sm"
+                  className="w-full resize-none rounded-lg border border-[#630100]/15 bg-white/85 px-4 py-2.5 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-[#630100] focus:outline-none sm:text-sm"
                 />
               </div>
             </div>

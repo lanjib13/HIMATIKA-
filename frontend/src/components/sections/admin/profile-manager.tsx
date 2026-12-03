@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useRef, useEffect, useState } from "react";
+import { PencilIcon } from "@/components/ui/Icons";
 import {
   AdminApiError,
   getAdminProfile,
@@ -283,7 +284,8 @@ export default function ProfileManager() {
             }}
             type="button"
           >
-            <span aria-hidden="true">✎</span> Edit profil
+            <PencilIcon className="h-3.5 w-3.5 shrink-0" />
+            <span>Edit profil</span>
           </button>
         )}
       </div>

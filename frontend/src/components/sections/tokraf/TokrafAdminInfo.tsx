@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUpRightIcon } from "@/components/ui/Icons";
 
 export default function TokrafAdminInfo({
   page,
@@ -24,7 +25,8 @@ export default function TokrafAdminInfo({
             backend kelak menerima dan menyimpannya.
           </p>
           <Link className="admin-secondary-button" href="/tokraf/cara-pesan">
-            Lihat alur pemesanan ↗
+            <span>Lihat alur pemesanan</span>
+            <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0" />
           </Link>
         </div>
       </section>
@@ -49,7 +51,8 @@ export default function TokrafAdminInfo({
           <li>Website tidak memproses pembayaran atau menyimpan data pesanan.</li>
         </ul>
         <Link className="admin-secondary-button" href="/dashboard/tokraf/profil">
-          Atur kontak toko ↗
+          <span>Atur kontak toko</span>
+          <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0" />
         </Link>
       </div>
     </section>

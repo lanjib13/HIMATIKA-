@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowUpRightIcon } from "@/components/ui/Icons";
 import type { components } from "@/lib/api/schema";
 import { useTokrafDemoStore, formatRupiah } from "./demo-store";
 import type { TokrafProductInput } from "@/lib/api/tokraf";
@@ -375,7 +376,8 @@ export default function TokrafProductManager() {
             <span>{ready ? `${data?.products.length ?? 0} produk` : "Memuat…"}</span>
           </div>
           <Link className="admin-secondary-button" href="/tokraf/katalog">
-            Lihat katalog publik ↗
+            <span>Lihat katalog publik</span>
+            <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0" />
           </Link>
         </div>
         <div className="admin-table-scroll">

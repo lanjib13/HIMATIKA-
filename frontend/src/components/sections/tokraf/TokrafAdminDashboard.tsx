@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUpRightIcon } from "@/components/ui/Icons";
 import { useTokrafDemoStore } from "./demo-store";
 
 export default function TokrafAdminDashboard() {
@@ -88,7 +89,7 @@ export default function TokrafAdminDashboard() {
             <strong>{!ready ? "—" : (card.value ?? "—")}</strong>
             <span>{card.label}</span>
             <span aria-hidden="true" className="dashboard-stat-arrow">
-              ↗
+              <ArrowUpRightIcon className="h-4 w-4" />
             </span>
           </Link>
         ))}

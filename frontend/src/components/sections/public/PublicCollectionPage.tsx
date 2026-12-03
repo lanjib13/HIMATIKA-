@@ -11,6 +11,8 @@ import { formatDate, ResourceStatus } from "@/components/ui/ResourceStatus";
 import { useApiResource } from "@/hooks/use-api-resource";
 import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumb from "@/components/layout/Breadcrumb";
+import { ArrowUpRightIcon } from "@/components/ui/Icons";
+import EventPosterCard from "./EventPosterCard";
 
 const collectionInfo: Record<
   PublicCollectionKind,
@@ -57,48 +59,67 @@ export default function PublicCollectionPage({
       <Breadcrumb />
       <PageHeader {...info} />
       {collection.data?.length ? (
-        <div className="public-collection-grid">
-          {collection.data.filter((item) => item.id > 0).map((item) => (
-            <Link
-              className="public-collection-card glass-card"
-              href={item.href}
-              key={`${kind}-${item.id}`}
-            >
-              <div className="public-collection-media">
-                {item.image ? (
-                  <Image
-                    alt={item.title}
-                    className="public-collection-image"
-                    height={420}
-                    src={item.image}
-                    unoptimized
-                    width={680}
-                  />
-                ) : (
-                  <span className="public-collection-monogram" aria-hidden="true">
-                    {item.title.slice(0, 2).toUpperCase()}
+        kind === "event" ? (
+          <div className="event-poster-grid">
+            {collection.data
+              .filter((item) => item.id > 0)
+              .map((item) => (
+                <EventPosterCard
+                  description={item.description}
+                  href={item.href}
+                  image={item.image}
+                  key={`${kind}-${item.id}`}
+                  location={item.meta}
+                  startTime={item.date}
+                  title={item.title}
+                />
+              ))}
+          </div>
+        ) : (
+          <div className="public-collection-grid">
+            {collection.data.filter((item) => item.id > 0).map((item) => (
+              <Link
+                className="public-collection-card glass-card"
+                href={item.href}
+                key={`${kind}-${item.id}`}
+              >
+                <div className="public-collection-media">
+                  {item.image ? (
+                    <Image
+                      alt={item.title}
+                      className="public-collection-image"
+                      height={420}
+                      src={item.image}
+                      unoptimized
+                      width={680}
+                    />
+                  ) : (
+                    <span className="public-collection-monogram" aria-hidden="true">
+                      {item.title.slice(0, 2).toUpperCase()}
+                    </span>
+                  )}
+                  {item.category && (
+                    <span className="content-tag">{item.category}</span>
+                  )}
+                </div>
+                <div className="public-collection-card-content">
+                  {item.date && (
+                    <time className="public-collection-date">{formatDate(item.date)}</time>
+                  )}
+                  <h2>{item.title}</h2>
+                  {item.meta && <p className="public-card-meta">{item.meta}</p>}
+                  {item.description && (
+                    <p className="public-card-description">{item.description}</p>
+                  )}
+                  <span className="public-card-link">
+                    <span>Baca selengkapnya</span>
+                    <ArrowUpRightIcon className="h-4 w-4 shrink-0" />
                   </span>
-                )}
-                {item.category && (
-                  <span className="content-tag">{item.category}</span>
-                )}
-              </div>
-              <div className="public-collection-card-content">
-                {item.date && (
-                  <time className="public-collection-date">{formatDate(item.date)}</time>
-                )}
-                <h2>{item.title}</h2>
-                {item.meta && <p className="public-card-meta">{item.meta}</p>}
-                {item.description && (
-                  <p className="public-card-description">{item.description}</p>
-                )}
-                <span className="public-card-link">
-                  Baca selengkapnya <span aria-hidden="true">↗</span>
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )
       ) : (
         <ResourceStatus
           empty="Belum ada konten yang dipublikasikan."

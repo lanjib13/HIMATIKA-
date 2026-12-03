@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   createAdminResource,
   deleteAdminResource,
@@ -18,6 +18,7 @@ import {
   type AdminResourceKey,
   type AdminRow,
 } from "@/lib/admin/resources";
+import { PlusIcon, XIcon } from "@/components/ui/Icons";
 import { DeleteAction, EditAction, SearchIcon } from "./admin-action-buttons";
 
 function ToolbarButton({
@@ -310,9 +311,102 @@ export default function ResourceManager({
     Record<string, { label: string; value: string }[]>
   >({});
 
+  // Filter kolom dinamis (status, divisi, aktif, dll.)
+  const [columnFilters, setColumnFilters] = useState<Record<string, string>>({});
+
   // Konfirmasi hapus (modal)
   const [deleteTarget, setDeleteTarget] = useState<AdminRow | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    if (!editorOpen && !deleteTarget) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setEditorOpen(false);
+        setDeleteTarget(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editorOpen, deleteTarget]);
+
+  const filterableFields = useMemo(() => {
+    return definition.fields
+      .filter((field) => field.type === "select" || field.optionsSource)
+      .map((field) => ({
+        name: field.name,
+        label: field.label,
+        options: field.optionsSource
+          ? (sourceOptions[field.name] ?? [])
+          : (field.options ?? []),
+      }))
+      .filter((field) => field.options.length > 0);
+  }, [definition.fields, sourceOptions]);
+
+  const filteredRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return rows.filter((row) => {
+      for (const [fieldName, selectedVal] of Object.entries(columnFilters)) {
+        if (!selectedVal) continue;
+        const raw = Object.entries(row).find(([k]) => k === fieldName)?.[1];
+        if (String(raw ?? "").toLowerCase() !== selectedVal.toLowerCase()) {
+          return false;
+        }
+      }
+      if (q) {
+        const matched = definition.columns.some((col) => {
+          const raw = Object.entries(row).find(([k]) => k === col.key)?.[1];
+          const mapped = sourceOptions[col.key]?.find(
+            (opt) => opt.value === String(raw),
+          )?.label;
+          const text = mapped ?? readAdminRowField(row, col.key);
+          return text.toLowerCase().includes(q);
+        });
+        if (!matched) return false;
+      }
+      return true;
+    });
+  }, [rows, columnFilters, search, definition.columns, sourceOptions]);
+
+  const hasActiveFilters =
+    search.trim() !== "" ||
+    Object.values(columnFilters).some((val) => val !== "");
+
+  function resetFilters() {
+    setSearch("");
+    setColumnFilters({});
+  }
+
+  function renderCellContent(
+    columnKey: string,
+    displayValue: string,
+    rawValue: unknown,
+  ) {
+    if (columnKey === "status" || columnKey === "aktif") {
+      const normalized = String(rawValue ?? displayValue).toLowerCase();
+      let tone = "admin-badge--neutral";
+      if (
+        normalized === "terbit" ||
+        normalized === "selesai" ||
+        normalized === "true" ||
+        normalized === "aktif"
+      ) {
+        tone = "admin-badge--green";
+      } else if (normalized === "berjalan" || normalized === "diproses") {
+        tone = "admin-badge--amber";
+      } else if (normalized === "draf" || normalized === "false") {
+        tone = "admin-badge--neutral";
+      }
+      const label =
+        columnKey === "aktif"
+          ? normalized === "true"
+            ? "Aktif"
+            : "Nonaktif"
+          : displayValue;
+      return <span className={`admin-badge ${tone}`}>{label}</span>;
+    }
+    return displayValue;
+  }
 
   const loadRows = useCallback(async (query: string) => {
     try {
@@ -483,7 +577,8 @@ export default function ResourceManager({
           <p>{definition.description}</p>
         </div>
         <button className="admin-primary-button" onClick={startCreate} type="button">
-          <span aria-hidden="true">＋</span> Tambah data
+          <PlusIcon className="h-4 w-4 shrink-0" />
+          <span>Tambah data</span>
         </button>
       </div>
 
@@ -500,7 +595,14 @@ export default function ResourceManager({
 
       {/* ===== Modal Tambah/Edit ===== */}
       {editorOpen && (
-        <div className="admin-modal-overlay" role="dialog" aria-modal="true">
+        <div
+          className="admin-modal-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditorOpen(false);
+          }}
+          role="dialog"
+          aria-modal="true"
+        >
           <form className="admin-modal admin-resource-form" onSubmit={handleSubmit}>
             <div className="admin-form-heading">
               <div>
@@ -515,7 +617,7 @@ export default function ResourceManager({
                 onClick={() => setEditorOpen(false)}
                 type="button"
               >
-                ×
+                <XIcon className="h-4 w-4" />
               </button>
             </div>
 
@@ -573,7 +675,14 @@ export default function ResourceManager({
 
       {/* ===== Modal Konfirmasi Hapus ===== */}
       {deleteTarget && (
-        <div className="admin-modal-overlay" role="dialog" aria-modal="true">
+        <div
+          className="admin-modal-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDeleteTarget(null);
+          }}
+          role="dialog"
+          aria-modal="true"
+        >
           <div className="admin-modal admin-confirm-modal">
             <div className="admin-form-heading">
               <div>
@@ -586,7 +695,7 @@ export default function ResourceManager({
                 onClick={() => setDeleteTarget(null)}
                 type="button"
               >
-                ×
+                <XIcon className="h-4 w-4" />
               </button>
             </div>
             <p className="admin-confirm-text">
@@ -621,29 +730,72 @@ export default function ResourceManager({
       )}
 
       <div className="admin-table-card">
-        <form
-          className="admin-table-toolbar"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setError(null);
-            setLoading(true);
-            void loadRows(search);
-          }}
-        >
+        <div className="admin-table-toolbar admin-table-toolbar--rich">
           <div>
             <h2>Semua data</h2>
-            <span>{loading ? "Memuat…" : `${rows.length} item ditampilkan`}</span>
+            <span>
+              {loading
+                ? "Memuat…"
+                : hasActiveFilters
+                  ? `Menampilkan ${filteredRows.length} dari ${rows.length} item`
+                  : `${rows.length} item ditampilkan`}
+            </span>
           </div>
-          <div className="admin-search">
-            <input
-              aria-label={`Cari ${definition.title.toLowerCase()}`}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari data"
-              value={search}
-            />
-            <SearchIcon />
+          <div className="admin-toolbar-controls">
+            <div className="admin-search">
+              <SearchIcon />
+              <input
+                aria-label={`Cari ${definition.title.toLowerCase()}`}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={`Cari ${definition.title.toLowerCase()}…`}
+                value={search}
+              />
+              {search && (
+                <button
+                  aria-label="Bersihkan pencarian"
+                  className="admin-search-clear"
+                  onClick={() => setSearch("")}
+                  type="button"
+                >
+                  <XIcon className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            {filterableFields.map((filterField) => (
+              <select
+                aria-label={`Filter ${filterField.label}`}
+                className="admin-toolbar-select"
+                key={filterField.name}
+                onChange={(event) =>
+                  setColumnFilters((prev) => ({
+                    ...prev,
+                    [filterField.name]: event.target.value,
+                  }))
+                }
+                value={columnFilters[filterField.name] ?? ""}
+              >
+                <option value="">Semua {filterField.label.toLowerCase()}</option>
+                {filterField.options.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            ))}
+
+            {hasActiveFilters && (
+              <button
+                className="admin-reset-filter-btn"
+                onClick={resetFilters}
+                type="button"
+              >
+                <XIcon className="h-3.5 w-3.5" />
+                <span>Reset</span>
+              </button>
+            )}
           </div>
-        </form>
+        </div>
 
         <div className="admin-table-scroll">
           <table className="admin-table">
@@ -658,14 +810,16 @@ export default function ResourceManager({
               </tr>
             </thead>
             <tbody>
-              {!loading && rows.length === 0 && (
+              {!loading && filteredRows.length === 0 && (
                 <tr>
                   <td className="admin-empty-cell" colSpan={definition.columns.length + 1}>
-                    Belum ada data untuk ditampilkan.
+                    {hasActiveFilters
+                      ? "Tidak ada data yang sesuai dengan filter atau pencarian."
+                      : "Belum ada data untuk ditampilkan."}
                   </td>
                 </tr>
               )}
-              {rows.map((row, index) => (
+              {filteredRows.map((row, index) => (
                 <tr key={readAdminRowId(row, resourceKey) ?? index}>
                   {definition.columns.map((column) => {
                     const sourceField = definition.fields.find(
@@ -680,9 +834,11 @@ export default function ResourceManager({
                     const mappedLabel = sourceOpts?.find(
                       (opt) => opt.value === String(rawValue),
                     )?.label;
+                    const displayValue =
+                      mappedLabel ?? readAdminRowField(row, column.key);
                     return (
                       <td key={column.key}>
-                        {mappedLabel ?? readAdminRowField(row, column.key)}
+                        {renderCellContent(column.key, displayValue, rawValue)}
                       </td>
                     );
                   })}
