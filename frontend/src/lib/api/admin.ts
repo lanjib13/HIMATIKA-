@@ -1,4 +1,5 @@
 import { api } from "./client";
+import { handleUnauthorizedSession } from "@/lib/auth/session-client";
 import type { components } from "./schema";
 
 type AdminEnvelope<T> = {
@@ -12,7 +13,9 @@ type AdminRow =
   | components["schemas"]["Divisi"]
   | components["schemas"]["Proker"]
   | components["schemas"]["Berita"]
+  | components["schemas"]["Event"]
   | components["schemas"]["Galeri"]
+  | components["schemas"]["HeroSlide"]
   | components["schemas"]["Prestasi"]
   | components["schemas"]["StrukturOrganisasi"]
   | components["schemas"]["Aspirasi"];
@@ -22,7 +25,9 @@ type ResourcePath =
   | "/divisi"
   | "/proker"
   | "/berita"
+  | "/event"
   | "/galeri"
+  | "/hero"
   | "/prestasi"
   | "/struktur-organisasi"
   | "/aspirasi";
@@ -32,7 +37,9 @@ type ResourceItemPath =
   | "/divisi/{id}"
   | "/proker/{id}"
   | "/berita/{id}"
+  | "/event/{id}"
   | "/galeri/{id}"
+  | "/hero/{id}"
   | "/prestasi/{id}"
   | "/struktur-organisasi/{id}"
   | "/aspirasi/{id}";
@@ -42,7 +49,9 @@ type CreateResourceInput =
   | { resource: "/divisi"; body: components["schemas"]["DivisiInput"] }
   | { resource: "/proker"; body: components["schemas"]["ProkerInput"] }
   | { resource: "/berita"; body: components["schemas"]["BeritaInput"] }
+  | { resource: "/event"; body: components["schemas"]["EventInput"] }
   | { resource: "/galeri"; body: components["schemas"]["GaleriInput"] }
+  | { resource: "/hero"; body: components["schemas"]["HeroSlideInput"] }
   | { resource: "/prestasi"; body: components["schemas"]["PrestasiInput"] }
   | {
       resource: "/struktur-organisasi";
@@ -62,6 +71,10 @@ export class AdminApiError extends Error {
 }
 
 function getErrorMessage(error: unknown, status: number) {
+  if (status === 401) {
+    void handleUnauthorizedSession();
+    return "Sesi admin berakhir. Silakan login kembali.";
+  }
   if (
     typeof error === "object" &&
     error !== null &&
@@ -70,7 +83,6 @@ function getErrorMessage(error: unknown, status: number) {
   ) {
     return error.message;
   }
-  if (status === 401) return "Sesi admin berakhir. Silakan login kembali.";
   if (status === 404) return "Data tidak ditemukan.";
   if (status === 422) return "Data belum valid. Periksa kembali isian.";
   if (status >= 500) return "Layanan API sedang mengalami gangguan.";
@@ -176,7 +188,13 @@ function queryResource(
       return api.GET(resource, { params: { query: { page: query.page, limit: query.limit } } });
     case "/berita":
       return api.GET(resource, { params: { query } });
+    case "/event":
+      return api.GET(resource, {
+        params: { query: { page: query.page, limit: query.limit } },
+      });
     case "/galeri":
+      return api.GET(resource, { params: { query } });
+    case "/hero":
       return api.GET(resource, { params: { query } });
     case "/prestasi":
       return api.GET(resource, { params: { query } });
@@ -217,8 +235,12 @@ function itemPath(resource: ResourcePath): ResourceItemPath {
       return "/proker/{id}";
     case "/berita":
       return "/berita/{id}";
+    case "/event":
+      return "/event/{id}";
     case "/galeri":
       return "/galeri/{id}";
+    case "/hero":
+      return "/hero/{id}";
     case "/prestasi":
       return "/prestasi/{id}";
     case "/struktur-organisasi":
@@ -253,7 +275,11 @@ function createResourceRequest(
       return api.POST(input.resource, { body: input.body });
     case "/berita":
       return api.POST(input.resource, { body: input.body });
+    case "/event":
+      return api.POST(input.resource, { body: input.body });
     case "/galeri":
+      return api.POST(input.resource, { body: input.body });
+    case "/hero":
       return api.POST(input.resource, { body: input.body });
     case "/prestasi":
       return api.POST(input.resource, { body: input.body });
@@ -287,8 +313,12 @@ function updateResourceRequest(
       return api.PUT("/proker/{id}", { params: { path: { id: input.id } }, body: input.body });
     case "/berita":
       return api.PUT("/berita/{id}", { params: { path: { id: input.id } }, body: input.body });
+    case "/event":
+      return api.PUT("/event/{id}", { params: { path: { id: input.id } }, body: input.body });
     case "/galeri":
       return api.PUT("/galeri/{id}", { params: { path: { id: input.id } }, body: input.body });
+    case "/hero":
+      return api.PUT("/hero/{id}", { params: { path: { id: input.id } }, body: input.body });
     case "/prestasi":
       return api.PUT("/prestasi/{id}", { params: { path: { id: input.id } }, body: input.body });
     case "/struktur-organisasi":

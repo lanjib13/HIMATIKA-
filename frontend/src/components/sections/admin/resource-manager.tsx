@@ -1,12 +1,14 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   createAdminResource,
   deleteAdminResource,
   listAdminResource,
   updateAdminResource,
 } from "@/lib/api/admin";
+import { getDivisi } from "@/lib/api/queries";
+import { uploadResourceImage } from "@/lib/api/upload";
 import {
   adminRowToForm,
   getAdminResourceDefinition,
@@ -16,17 +18,140 @@ import {
   type AdminResourceKey,
   type AdminRow,
 } from "@/lib/admin/resources";
+import { DeleteAction, EditAction, SearchIcon } from "./admin-action-buttons";
+
+function ToolbarButton({
+  label,
+  title,
+  onClick,
+  children,
+}: {
+  label: string;
+  title: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      aria-label={label}
+      onMouseDown={(event) => {
+        event.preventDefault();
+        onClick();
+      }}
+      title={title}
+      type="button"
+    >
+      {children}
+    </button>
+  );
+}
+
+function RichTextEditor({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (html: string) => void;
+}) {
+  const editorRef = useRef<HTMLDivElement>(null);
+
+  function exec(command: string, arg?: string) {
+    document.execCommand(command, false, arg);
+    editorRef.current?.focus();
+  }
+
+  return (
+    <div className="richtext-field">
+      <div className="richtext-toolbar" role="toolbar" aria-label={`Toolbar ${label}`}>
+        <ToolbarButton
+          label="Tebal"
+          onClick={() => exec("bold")}
+          title="Tebal (Ctrl+B)"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M7 4h5.6A3.4 3.4 0 0 1 16 7.4c0 1.05-.46 2-1.2 2.65A3.4 3.4 0 0 1 13.9 19H7V4zm2.3 2.1v4.4h3.3a1.6 1.6 0 0 0 0-3.2 1.6 1.6 0 0 0 0-3.2H9.3zm0 6.5v4.3h4.3a1.6 1.6 0 0 0 0-3.2 1.6 1.6 0 0 0 0-3.2H9.3z" />
+          </svg>
+        </ToolbarButton>
+        <ToolbarButton
+          label="Miring"
+          onClick={() => exec("italic")}
+          title="Miring (Ctrl+I)"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M10.5 4h7v2.1h-2.5L12.1 17.9h2.4V20h-7v-2.1h2.5l2.9-11.8h-2.4V4z" />
+          </svg>
+        </ToolbarButton>
+        <ToolbarButton
+          label="Garis bawah"
+          onClick={() => exec("underline")}
+          title="Garis bawah (Ctrl+U)"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M6 4h2v6.5a4 4 0 0 0 8 0V4h2v6.5a6 6 0 0 1-12 0V4z" />
+            <path d="M5 18.8h14v2.2H5v-2.2z" />
+          </svg>
+        </ToolbarButton>
+        <ToolbarButton
+          label="Daftar poin"
+          onClick={() => exec("insertUnorderedList")}
+          title="Daftar poin"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="5" cy="6.5" r="1.6" />
+            <path d="M9 5.5h11v2H9zM4.5 12a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" />
+            <path d="M9 11.5h11v2H9z" />
+            <path d="M4.5 17.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" />
+            <path d="M9 17.5h11v2H9z" />
+          </svg>
+        </ToolbarButton>
+        <ToolbarButton
+          label="Daftar bernomor"
+          onClick={() => exec("insertOrderedList")}
+          title="Daftar bernomor"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 4.5h3v2H5v11h1v2H3v-2h1v-11H3v-2z" />
+            <path d="M9 5.5h12v2H9z" />
+            <path d="M9 11.5h12v2H9z" />
+            <path d="M9 17.5h12v2H9z" />
+          </svg>
+        </ToolbarButton>
+      </div>
+      <div
+        aria-label={label}
+        aria-multiline="true"
+        className="richtext-editor"
+        contentEditable
+        dangerouslySetInnerHTML={{ __html: value }}
+        onInput={(event) =>
+          onChange((event.currentTarget as HTMLDivElement).innerHTML)
+        }
+        ref={editorRef}
+        role="textbox"
+        suppressContentEditableWarning
+      />
+    </div>
+  );
+}
 
 function ResourceInput({
   field,
   value,
   onChange,
+  options,
+  uploadFolder,
 }: {
   field: AdminField;
   value: string;
   onChange: (value: string) => void;
+  options?: { label: string; value: string }[];
+  uploadFolder?: string;
 }) {
   const id = `resource-${field.name}`;
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   if (field.type === "textarea") {
     return (
       <textarea
@@ -39,6 +164,59 @@ function ResourceInput({
       />
     );
   }
+  if (field.type === "richtext") {
+    return <RichTextEditor label={field.label} onChange={onChange} value={value} />;
+  }
+  if (field.type === "image") {
+    return (
+      <div className="admin-image-field">
+        <label
+          className={`admin-secondary-button admin-image-upload${
+            uploading ? " is-disabled" : ""
+          }`}
+        >
+          {uploading ? "Mengunggah…" : "Pilih file"}
+          <input
+            accept="image/png,image/jpeg,image/webp"
+            disabled={uploading}
+            hidden
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              setUploadError(null);
+              setUploading(true);
+              try {
+                const url = await uploadResourceImage(file, uploadFolder ?? "");
+                onChange(url);
+              } catch (error) {
+                setUploadError(
+                  error instanceof Error ? error.message : "Upload gambar gagal.",
+                );
+              } finally {
+                setUploading(false);
+                event.target.value = "";
+              }
+            }}
+            type="file"
+          />
+        </label>
+        <span className="admin-image-or">atau</span>
+        <input
+          aria-label={`${field.label} URL`}
+          className="admin-image-url"
+          onChange={(event) => {
+            setUploadError(null);
+            onChange(event.target.value);
+          }}
+          placeholder="Tempel URL gambar"
+          type="url"
+          value={value}
+        />
+        {value && <img alt="" className="admin-image-preview" src={value} />}
+        {uploadError && <span className="admin-image-error">{uploadError}</span>}
+      </div>
+    );
+  }
   if (field.type === "select") {
     return (
       <select
@@ -48,12 +226,23 @@ function ResourceInput({
         value={value}
       >
         <option value="">Pilih opsi</option>
-        {field.options?.map((option) => (
+        {(options ?? field.options)?.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
       </select>
+    );
+  }
+  if (field.type === "datetime") {
+    return (
+      <input
+        id={id}
+        onChange={(event) => onChange(event.target.value)}
+        required={field.required}
+        type="datetime-local"
+        value={value}
+      />
     );
   }
   return (
@@ -67,6 +256,39 @@ function ResourceInput({
       value={value}
     />
   );
+}
+
+/**
+ * Field non-textarea mengisi 1 kolom grid (2 per baris). Jika jumlahnya ganjil,
+ * field non-textarea terakhir tidak punya pasangan sehingga melebar penuh.
+ */
+function isLoneField(fields: AdminField[], index: number) {
+  const field = fields[index];
+  if (
+    field.wide ||
+    field.type === "textarea" ||
+    field.type === "image" ||
+    field.type === "richtext"
+  ) {
+    return false;
+  }
+  const narrowFields = fields.filter(
+    (f) =>
+      !f.wide &&
+      f.type !== "textarea" &&
+      f.type !== "image" &&
+      f.type !== "richtext",
+  );
+  if (narrowFields.length % 2 === 0) return false;
+  return narrowFields[narrowFields.length - 1] === field;
+}
+
+function rowLabel(row: AdminRow, resourceKey: AdminResourceKey) {
+  const definition = getAdminResourceDefinition(resourceKey);
+  const value = definition.columns
+    .map((column) => readAdminRowField(row, column.key))
+    .find((item) => item !== "—");
+  return value ?? "data ini";
 }
 
 export default function ResourceManager({
@@ -84,6 +306,13 @@ export default function ResourceManager({
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
+  const [sourceOptions, setSourceOptions] = useState<
+    Record<string, { label: string; value: string }[]>
+  >({});
+
+  // Konfirmasi hapus (modal)
+  const [deleteTarget, setDeleteTarget] = useState<AdminRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadRows = useCallback(async (query: string) => {
     try {
@@ -133,10 +362,34 @@ export default function ResourceManager({
     };
   }, [definition.apiCategory, definition.path]);
 
+  // Muat opsi untuk field relasi (mis. Nama divisi pada proker).
+  useEffect(() => {
+    const sourceFields = definition.fields.filter((field) => field.optionsSource);
+    if (sourceFields.length === 0) return;
+    let active = true;
+    getDivisi(100)
+      .then((divisi) => {
+        if (!active) return;
+        setSourceOptions({
+          id_divisi: divisi.map((d) => ({
+            label: d.nama_divisi ?? String(d.id_divisi),
+            value: String(d.id_divisi),
+          })),
+        });
+      })
+      .catch(() => {
+        /* biarkan kosong; validasi backend tetap berlaku */
+      });
+    return () => {
+      active = false;
+    };
+  }, [definition]);
+
   function startCreate() {
     setEditingId(null);
     setValues({});
     setNotice(null);
+    setError(null);
     setEditorOpen(true);
   }
 
@@ -149,6 +402,7 @@ export default function ResourceManager({
     setEditingId(id);
     setValues(adminRowToForm(row, definition.fields));
     setNotice(null);
+    setError(null);
     setEditorOpen(true);
   }
 
@@ -157,12 +411,16 @@ export default function ResourceManager({
     setSaving(true);
     setError(null);
     setNotice(null);
+    const data: Record<string, string> = { ...values };
+    for (const field of definition.fields) {
+      if (!(field.name in data)) data[field.name] = "";
+    }
     try {
       if (editingId === null) {
-        await createAdminResource(definition.toCreate(values));
+        await createAdminResource(definition.toCreate(data));
         setNotice("Data berhasil ditambahkan.");
       } else {
-        await updateAdminResource(definition.toUpdate(editingId, values));
+        await updateAdminResource(definition.toUpdate(editingId, data));
         setNotice("Perubahan berhasil disimpan.");
       }
       setEditorOpen(false);
@@ -179,24 +437,28 @@ export default function ResourceManager({
     }
   }
 
-  async function handleDelete(row: AdminRow) {
+  function requestDelete(row: AdminRow) {
     const id = readAdminRowId(row, resourceKey);
     if (id === undefined) {
       setError("ID data tidak ditemukan; data ini tidak dapat dihapus.");
       return;
     }
-    const name = definition.columns
-      .map((column) => readAdminRowField(row, column.key))
-      .find((value) => value !== "—");
-    if (!window.confirm(`Hapus ${name ?? "data ini"}? Tindakan ini tidak dapat dibatalkan.`)) {
-      return;
-    }
+    setNotice(null);
+    setError(null);
+    setDeleteTarget(row);
+  }
 
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    const id = readAdminRowId(deleteTarget, resourceKey);
+    if (id === undefined) return;
+    setDeleting(true);
     setError(null);
     setNotice(null);
     try {
       await deleteAdminResource(definition.path, id);
       setNotice("Data berhasil dihapus.");
+      setDeleteTarget(null);
       setLoading(true);
       await loadRows(search);
     } catch (deleteError) {
@@ -205,8 +467,12 @@ export default function ResourceManager({
           ? deleteError.message
           : "Data gagal dihapus.",
       );
+    } finally {
+      setDeleting(false);
     }
   }
+
+  const modalOpen = editorOpen || !!deleteTarget;
 
   return (
     <section className="resource-manager">
@@ -221,7 +487,7 @@ export default function ResourceManager({
         </button>
       </div>
 
-      {error && (
+      {!modalOpen && error && (
         <p className="admin-alert" role="alert">
           {error}
         </p>
@@ -232,56 +498,126 @@ export default function ResourceManager({
         </p>
       )}
 
+      {/* ===== Modal Tambah/Edit ===== */}
       {editorOpen && (
-        <form className="admin-form-card" onSubmit={handleSubmit}>
-          <div className="admin-form-heading">
-            <div>
-              <span className="admin-eyebrow">
-                {editingId === null ? "DATA BARU" : `ID DATA ${editingId}`}
-              </span>
-              <h2>{editingId === null ? "Tambah data" : "Edit data"}</h2>
-            </div>
-            <button
-              aria-label="Tutup form"
-              className="admin-icon-button"
-              onClick={() => setEditorOpen(false)}
-              type="button"
-            >
-              ×
-            </button>
-          </div>
-          <div className="admin-form-grid">
-            {definition.fields.map((field) => (
-              <label
-                className={`admin-field${field.type === "textarea" ? " is-wide" : ""}`}
-                htmlFor={`resource-${field.name}`}
-                key={field.name}
+        <div className="admin-modal-overlay" role="dialog" aria-modal="true">
+          <form className="admin-modal admin-resource-form" onSubmit={handleSubmit}>
+            <div className="admin-form-heading">
+              <div>
+                <span className="admin-eyebrow">
+                  {editingId === null ? "DATA BARU" : `ID DATA ${editingId}`}
+                </span>
+                <h2>{editingId === null ? "Tambah data" : "Edit data"}</h2>
+              </div>
+              <button
+                aria-label="Tutup form"
+                className="admin-icon-button"
+                onClick={() => setEditorOpen(false)}
+                type="button"
               >
-                {field.label}
-                {field.required && <span aria-hidden="true"> *</span>}
-                <ResourceInput
-                  field={field}
-                  onChange={(value) =>
-                    setValues((current) => ({ ...current, [field.name]: value }))
-                  }
-                  value={values[field.name] ?? ""}
-                />
-              </label>
-            ))}
+                ×
+              </button>
+            </div>
+
+            {error && (
+              <p className="admin-alert" role="alert">
+                {error}
+              </p>
+            )}
+
+            <div className="admin-form-grid">
+              {definition.fields.map((field, fieldIndex) => (
+                <label
+                  className={`admin-field${
+                    field.wide ||
+                    field.type === "textarea" ||
+                    field.type === "richtext" ||
+                    isLoneField(definition.fields, fieldIndex)
+                      ? " is-wide"
+                      : ""
+                  }`}
+                  htmlFor={`resource-${field.name}`}
+                  key={field.name}
+                >
+                  <span className="admin-field-head">
+                    <span>{field.label}</span>
+                    {field.required && <em aria-hidden="true">*</em>}
+                  </span>
+                  <ResourceInput
+                    field={field}
+                    onChange={(value) =>
+                      setValues((current) => ({ ...current, [field.name]: value }))
+                    }
+                    options={sourceOptions[field.name]}
+                    uploadFolder={resourceKey}
+                    value={values[field.name] ?? ""}
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="admin-form-actions">
+              <button
+                className="admin-secondary-button"
+                onClick={() => setEditorOpen(false)}
+                type="button"
+              >
+                Batal
+              </button>
+              <button className="admin-primary-button" disabled={saving} type="submit">
+                {saving ? "Menyimpan…" : "Simpan"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* ===== Modal Konfirmasi Hapus ===== */}
+      {deleteTarget && (
+        <div className="admin-modal-overlay" role="dialog" aria-modal="true">
+          <div className="admin-modal admin-confirm-modal">
+            <div className="admin-form-heading">
+              <div>
+                <span className="admin-eyebrow">HAPUS DATA</span>
+                <h2>Konfirmasi hapus</h2>
+              </div>
+              <button
+                aria-label="Tutup"
+                className="admin-icon-button"
+                onClick={() => setDeleteTarget(null)}
+                type="button"
+              >
+                ×
+              </button>
+            </div>
+            <p className="admin-confirm-text">
+              Yakin ingin menghapus{" "}
+              <strong>{rowLabel(deleteTarget, resourceKey)}?</strong> Tindakan ini
+              tidak dapat dibatalkan.
+            </p>
+            {error && (
+              <p className="admin-alert" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="admin-form-actions">
+              <button
+                className="admin-secondary-button"
+                onClick={() => setDeleteTarget(null)}
+                type="button"
+              >
+                Batal
+              </button>
+              <button
+                className="admin-primary-button is-danger"
+                disabled={deleting}
+                onClick={() => void confirmDelete()}
+                type="button"
+              >
+                {deleting ? "Menghapus…" : "Hapus"}
+              </button>
+            </div>
           </div>
-          <div className="admin-form-actions">
-            <button
-              className="admin-secondary-button"
-              onClick={() => setEditorOpen(false)}
-              type="button"
-            >
-              Batal
-            </button>
-            <button className="admin-primary-button" disabled={saving} type="submit">
-              {saving ? "Menyimpan…" : "Simpan"}
-            </button>
-          </div>
-        </form>
+        </div>
       )}
 
       <div className="admin-table-card">
@@ -305,9 +641,7 @@ export default function ResourceManager({
               placeholder="Cari data"
               value={search}
             />
-            <button className="admin-secondary-button" type="submit">
-              Cari
-            </button>
+            <SearchIcon />
           </div>
         </form>
 
@@ -333,27 +667,29 @@ export default function ResourceManager({
               )}
               {rows.map((row, index) => (
                 <tr key={readAdminRowId(row, resourceKey) ?? index}>
-                  {definition.columns.map((column) => (
-                    <td key={column.key}>
-                      {readAdminRowField(row, column.key)}
-                    </td>
-                  ))}
+                  {definition.columns.map((column) => {
+                    const sourceField = definition.fields.find(
+                      (field) => field.name === column.key && field.optionsSource,
+                    );
+                    const sourceOpts = sourceField
+                      ? sourceOptions[column.key]
+                      : undefined;
+                    const rawValue = Object.entries(row).find(
+                      ([key]) => key === column.key,
+                    )?.[1];
+                    const mappedLabel = sourceOpts?.find(
+                      (opt) => opt.value === String(rawValue),
+                    )?.label;
+                    return (
+                      <td key={column.key}>
+                        {mappedLabel ?? readAdminRowField(row, column.key)}
+                      </td>
+                    );
+                  })}
                   <td>
                     <div className="admin-row-actions">
-                      <button
-                        className="admin-text-button"
-                        onClick={() => startEdit(row)}
-                        type="button"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        className="admin-text-button is-danger"
-                        onClick={() => void handleDelete(row)}
-                        type="button"
-                      >
-                        Hapus
-                      </button>
+                      <EditAction onClick={() => startEdit(row)} />
+                      <DeleteAction onClick={() => requestDelete(row)} />
                     </div>
                   </td>
                 </tr>
@@ -368,12 +704,7 @@ export default function ResourceManager({
             </tbody>
           </table>
         </div>
-        {resourceKey === "galeri" && (
-          <p className="admin-footnote">
-            Kontrak API menerima URL gambar. Upload file langsung belum didukung
-            oleh spesifikasi backend.
-          </p>
-        )}
+
       </div>
     </section>
   );

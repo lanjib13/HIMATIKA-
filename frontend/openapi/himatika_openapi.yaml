@@ -24,6 +24,7 @@ tags:
   - name: Program Kerja
   - name: Berita
   - name: Galeri
+  - name: Hero
   - name: Prestasi
   - name: Struktur Organisasi
   - name: Aspirasi
@@ -587,6 +588,111 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /event:
+    get:
+      tags: [Event]
+      summary: Mendapatkan daftar event yang terbit
+      description: Endpoint publik hanya mengembalikan data dengan status terbit.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Search'
+        - name: status
+          in: query
+          description: Filter status hanya berlaku untuk admin.
+          schema:
+            type: string
+            enum: [draf, terbit]
+      responses:
+        '200':
+          $ref: '#/components/responses/PaginatedEvent'
+    post:
+      tags: [Event]
+      summary: Menambahkan event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventInput'
+      responses:
+        '201':
+          description: Event berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Event'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /event/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    get:
+      tags: [Event]
+      summary: Mendapatkan detail event
+      security: []
+      responses:
+        '200':
+          description: Detail event
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Event'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Event]
+      summary: Memperbarui event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventInput'
+      responses:
+        '200':
+          description: Event berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Event'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Event]
+      summary: Menghapus event
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /galeri:
     get:
       tags: [Galeri]
@@ -677,6 +783,104 @@ paths:
     delete:
       tags: [Galeri]
       summary: Menghapus foto galeri
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /hero:
+    get:
+      tags: [Hero]
+      summary: Mendapatkan daftar slide hero
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Search'
+      responses:
+        '200':
+          $ref: '#/components/responses/PaginatedHero'
+    post:
+      tags: [Hero]
+      summary: Menambahkan slide hero
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HeroSlideInput'
+      responses:
+        '201':
+          description: Slide hero berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/HeroSlide'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /hero/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    get:
+      tags: [Hero]
+      summary: Mendapatkan detail slide hero
+      security: []
+      responses:
+        '200':
+          description: Detail slide hero
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/HeroSlide'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Hero]
+      summary: Memperbarui slide hero
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HeroSlideInput'
+      responses:
+        '200':
+          description: Slide hero berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Success'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/HeroSlide'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Hero]
+      summary: Menghapus slide hero
       responses:
         '200':
           $ref: '#/components/responses/SuccessMessage'
@@ -1467,6 +1671,35 @@ components:
         tanggal: { type: string, format: date, nullable: true }
         status: { type: string, enum: [draf, terbit], default: draf }
 
+    Event:
+      type: object
+      properties:
+        id_event: { type: integer, format: int64 }
+        judul: { type: string }
+        slug: { type: string }
+        deskripsi: { type: string, nullable: true }
+        gambar_sampul: { type: string, nullable: true }
+        lokasi: { type: string, nullable: true }
+        waktu_mulai: { type: string, format: date-time }
+        waktu_selesai: { type: string, format: date-time, nullable: true }
+        link_pendaftaran: { type: string, nullable: true }
+        status: { type: string, enum: [draf, terbit] }
+        created_by: { type: string, format: uuid, nullable: true }
+        created_at: { type: string, format: date-time }
+    EventInput:
+      type: object
+      required: [judul, slug, waktu_mulai]
+      properties:
+        judul: { type: string, maxLength: 200 }
+        slug: { type: string, maxLength: 220 }
+        deskripsi: { type: string, nullable: true }
+        gambar_sampul: { type: string, nullable: true }
+        lokasi: { type: string, maxLength: 200, nullable: true }
+        waktu_mulai: { type: string, format: date-time }
+        waktu_selesai: { type: string, format: date-time, nullable: true }
+        link_pendaftaran: { type: string, maxLength: 500, nullable: true }
+        status: { type: string, enum: [draf, terbit], default: draf }
+
     Galeri:
       type: object
       properties:
@@ -1485,6 +1718,27 @@ components:
         deskripsi: { type: string, nullable: true }
         gambar: { type: string }
         tanggal_kegiatan: { type: string, format: date, nullable: true }
+
+    HeroSlide:
+      type: object
+      properties:
+        id_hero_slide: { type: integer, format: int64 }
+        judul: { type: string }
+        deskripsi_singkat: { type: string, nullable: true }
+        gambar: { type: string }
+        urutan: { type: integer }
+        aktif: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    HeroSlideInput:
+      type: object
+      required: [judul, gambar]
+      properties:
+        judul: { type: string, maxLength: 150 }
+        deskripsi_singkat: { type: string, maxLength: 300, nullable: true }
+        gambar: { type: string }
+        urutan: { type: integer, default: 0 }
+        aktif: { type: boolean, default: true }
 
     Prestasi:
       type: object
@@ -1516,13 +1770,19 @@ components:
         jabatan: { type: string }
         urutan: { type: integer }
         periode: { type: string }
+        anggota:
+          type: object
+          properties:
+            nama: { type: string }
+            nim: { type: string, nullable: true }
+            foto: { type: string, nullable: true }
     StrukturInput:
       type: object
       required: [id_anggota, jabatan, periode]
       properties:
         id_anggota: { type: integer, format: int64 }
         jabatan: { type: string, maxLength: 100 }
-        urutan: { type: integer, default: 0 }
+        urutan: { type: integer, nullable: true }
         periode: { type: string, maxLength: 20, example: '2026/2027' }
 
     TokrafCategory:
@@ -1756,6 +2016,19 @@ components:
                     type: array
                     items:
                       $ref: '#/components/schemas/Berita'
+    PaginatedEvent:
+      description: Daftar event
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/PaginatedResponse'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Event'
     PaginatedGaleri:
       description: Daftar galeri
       content:
@@ -1769,6 +2042,19 @@ components:
                     type: array
                     items:
                       $ref: '#/components/schemas/Galeri'
+    PaginatedHero:
+      description: Daftar slide hero
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/PaginatedResponse'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/HeroSlide'
     PaginatedPrestasi:
       description: Daftar prestasi
       content:

@@ -10,21 +10,12 @@ import {
 import { formatDate, ResourceStatus } from "@/components/ui/ResourceStatus";
 import { useApiResource } from "@/hooks/use-api-resource";
 import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/layout/Breadcrumb";
 
 const collectionInfo: Record<
   PublicCollectionKind,
   { eyebrow: string; title: string; description: string }
 > = {
-  anggota: {
-    eyebrow: "Keluarga HIMATIKA",
-    title: "Orang-orang di balik gagasan.",
-    description: "Kenali anggota yang bertumbuh dan berkarya bersama HIMATIKA.",
-  },
-  divisi: {
-    eyebrow: "Jelajahi HIMATIKA",
-    title: "Ruang untuk bertumbuh bersama.",
-    description: "Temukan bidang dan ruang kolaborasi di HIMATIKA.",
-  },
   proker: {
     eyebrow: "Dari gagasan menjadi aksi",
     title: "Program kerja.",
@@ -63,33 +54,38 @@ export default function PublicCollectionPage({
 
   return (
     <main className="public-interior">
+      <Breadcrumb />
       <PageHeader {...info} />
       {collection.data?.length ? (
         <div className="public-collection-grid">
           {collection.data.filter((item) => item.id > 0).map((item) => (
             <Link
-              className="public-collection-card"
+              className="public-collection-card glass-card"
               href={item.href}
               key={`${kind}-${item.id}`}
             >
-              {item.image && (
-                <Image
-                  alt={item.title}
-                  className="public-collection-image"
-                  height={420}
-                  src={item.image}
-                  unoptimized
-                  width={680}
-                />
-              )}
+              <div className="public-collection-media">
+                {item.image ? (
+                  <Image
+                    alt={item.title}
+                    className="public-collection-image"
+                    height={420}
+                    src={item.image}
+                    unoptimized
+                    width={680}
+                  />
+                ) : (
+                  <span className="public-collection-monogram" aria-hidden="true">
+                    {item.title.slice(0, 2).toUpperCase()}
+                  </span>
+                )}
+                {item.category && (
+                  <span className="content-tag">{item.category}</span>
+                )}
+              </div>
               <div className="public-collection-card-content">
-                {(item.category || item.date) && (
-                  <div className="public-collection-meta">
-                    {item.category && (
-                      <span className="content-tag">{item.category}</span>
-                    )}
-                    {item.date && <time>{formatDate(item.date)}</time>}
-                  </div>
+                {item.date && (
+                  <time className="public-collection-date">{formatDate(item.date)}</time>
                 )}
                 <h2>{item.title}</h2>
                 {item.meta && <p className="public-card-meta">{item.meta}</p>}

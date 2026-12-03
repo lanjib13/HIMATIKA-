@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ADMIN_NAVIGATION } from "@/lib/nav";
+import { getProfil } from "@/lib/api/queries";
 import type { components } from "@/lib/api/schema";
 
 export default function AdminShell({
@@ -19,10 +20,41 @@ export default function AdminShell({
   const router = useRouter();
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
-  const navigation =
-    adminRole === "admin_ekraf"
-      ? ADMIN_NAVIGATION.filter((item) => item.href.startsWith("/dashboard/tokraf"))
-      : ADMIN_NAVIGATION;
+  const [orgLogo, setOrgLogo] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getProfil()
+      .then((profile) => {
+        if (active) setOrgLogo(profile.logo ?? "");
+      })
+      .catch(() => {
+        /* keras: tetap tampilkan monogram */
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  const isEkraf = adminRole === "admin_ekraf";
+  const baseItems = isEkraf
+    ? []
+    : ADMIN_NAVIGATION.filter(
+        (item) => !item.href.startsWith("/dashboard/tokraf"),
+      );
+  const tokrafParent = ADMIN_NAVIGATION.find(
+    (item) => item.href === "/dashboard/tokraf",
+  );
+  const tokrafChildren = [
+    { href: "/dashboard/tokraf", label: "TOKRAF · Ringkasan" },
+    ...ADMIN_NAVIGATION.filter(
+      (item) =>
+        item.href.startsWith("/dashboard/tokraf") &&
+        item.href !== "/dashboard/tokraf",
+    ),
+  ];
+  const [tokrafOpen, setTokrafOpen] = useState(() =>
+    pathname.startsWith("/dashboard/tokraf"),
+  );
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -46,7 +78,14 @@ export default function AdminShell({
     <div className="admin-layout">
       <aside className="admin-sidebar">
         <Link className="admin-brand" href="/dashboard">
-          <span className="admin-brand-mark">H</span>
+          {orgLogo ? (
+            <span className="admin-brand-mark admin-brand-mark-img">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img alt="" src={orgLogo} />
+            </span>
+          ) : (
+            <span className="admin-brand-mark">H</span>
+          )}
           <span>
             HIMATIKA
             <small>CONTROL ROOM</small>
@@ -55,7 +94,7 @@ export default function AdminShell({
 
         <div className="admin-sidebar-label">WORKSPACE</div>
         <nav aria-label="Navigasi dashboard" className="admin-navigation">
-          {navigation.map((item) => {
+          {baseItems.map((item) => {
             const active =
               item.href === "/dashboard"
                 ? pathname === item.href
@@ -72,7 +111,49 @@ export default function AdminShell({
               </Link>
             );
           })}
+
+          {tokrafParent && (
+            <div className="admin-nav-group">
+              <button
+                aria-expanded={tokrafOpen}
+                className={`admin-nav-toggle${tokrafOpen ? " is-open" : ""}`}
+                onClick={() => setTokrafOpen((open) => !open)}
+                type="button"
+              >
+                <span className="admin-nav-icon">{tokrafParent.icon}</span>
+                {tokrafParent.label}
+                <span aria-hidden="true" className="admin-nav-caret">
+                  ▾
+                </span>
+              </button>
+
+              {tokrafOpen && (
+                <div className="admin-nav-sub">
+                  {tokrafChildren.map((item) => {
+                    const active =
+                      item.href === "/dashboard/tokraf"
+                        ? pathname === item.href
+                        : pathname.startsWith(item.href);
+                    return (
+                      <Link
+                        aria-current={active ? "page" : undefined}
+                        className={`admin-nav-sublink${active ? " is-active" : ""}`}
+                        href={item.href}
+                        key={item.href}
+                      >
+                        {item.label.replace("TOKRAF · ", "")}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </nav>
+
+        <Link className="admin-sidebar-weblink" href="/">
+          Lihat website <span aria-hidden="true">↗</span>
+        </Link>
 
         <div className="admin-sidebar-footer">
           <span className="admin-avatar" aria-hidden="true">
@@ -96,22 +177,8 @@ export default function AdminShell({
       </aside>
 
       <div className="admin-main">
-        <header className="admin-topbar">
-          <div>
-            <span className="admin-breadcrumb">HIMATIKA / ADMIN</span>
-            <strong>
-              {navigation.find(
-                (item) =>
-                  pathname === item.href ||
-                  (item.href !== "/dashboard" && pathname.startsWith(item.href)),
-              )?.label ?? "Kelola data"}
-            </strong>
-          </div>
-          <Link className="admin-public-link" href="/">
-            Lihat website <span aria-hidden="true">↗</span>
-          </Link>
-        </header>
         <main className="admin-content">
+          <p className="admin-page-path">{pathname}</p>
           {logoutError && (
             <p className="admin-alert" role="alert">
               {logoutError}

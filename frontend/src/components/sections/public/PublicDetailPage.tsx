@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useCallback } from "react";
 import {
   getPublicDetail,
@@ -9,6 +8,7 @@ import {
 } from "@/lib/api/public-content";
 import { formatDate, ResourceStatus } from "@/components/ui/ResourceStatus";
 import { useApiResource } from "@/hooks/use-api-resource";
+import Breadcrumb from "@/components/layout/Breadcrumb";
 
 export default function PublicDetailPage({
   kind,
@@ -22,27 +22,20 @@ export default function PublicDetailPage({
 
   if (!detail.data) {
     return (
-      <main className="public-interior">
+      <main className="public-interior public-detail-page">
+        <Breadcrumb />
         <ResourceStatus
           empty="Konten tidak tersedia."
           error={detail.error}
           loading={detail.loading}
         />
-        <Link className="public-back-link" href={`/${kind}`}>
-          ← Kembali ke daftar
-        </Link>
       </main>
     );
   }
 
   return (
-    <main className="public-interior">
-      <Link
-        className="public-back-link"
-        href={`/${kind}`}
-      >
-        ← Kembali ke {detail.data.category.toLowerCase()}
-      </Link>
+    <main className="public-interior public-detail-page">
+      <Breadcrumb current={detail.data.title} />
       <article className="public-detail">
         <header className="public-detail-heading">
           <span className="content-tag">{detail.data.category}</span>
@@ -50,11 +43,8 @@ export default function PublicDetailPage({
             <time>{formatDate(detail.data.date)}</time>
           )}
           <h1>{detail.data.title}</h1>
-          {detail.data.description && kind !== "berita" && kind !== "event" && (
-            <p>{detail.data.description}</p>
-          )}
         </header>
-        {detail.data.image && (
+        {detail.data.image ? (
           <Image
             alt={detail.data.title}
             className="public-detail-image"
@@ -63,9 +53,12 @@ export default function PublicDetailPage({
             unoptimized
             width={1200}
           />
-        )}
-        {detail.data.description && (kind === "berita" || kind === "event") && (
-          <div className="public-detail-body">{detail.data.description}</div>
+        ) : (
+          <div className="public-detail-placeholder">
+            <span aria-hidden="true">
+              {detail.data.title.slice(0, 2).toUpperCase()}
+            </span>
+          </div>
         )}
         {detail.data.facts.length > 0 && (
           <dl className="public-detail-facts">
@@ -76,6 +69,12 @@ export default function PublicDetailPage({
               </div>
             ))}
           </dl>
+        )}
+        {detail.data.description && (
+          <div
+            className="public-detail-body"
+            dangerouslySetInnerHTML={{ __html: detail.data.description }}
+          />
         )}
       </article>
     </main>

@@ -12,16 +12,31 @@ export type AdminResourceKey =
   | "berita"
   | "event"
   | "galeri"
+  | "hero"
   | "prestasi"
   | "struktur-organisasi";
 
 export type AdminField = {
   name: string;
   label: string;
-  type?: "text" | "number" | "date" | "textarea" | "select";
+  type?:
+    | "text"
+    | "number"
+    | "date"
+    | "datetime"
+    | "textarea"
+    | "select"
+    | "image"
+    | "richtext";
   required?: boolean;
   maxLength?: number;
+  wide?: boolean;
   options?: { label: string; value: string }[];
+  optionsSource?: {
+    path: "/divisi";
+    value: string;
+    label: string;
+  };
 };
 
 export type AdminResourceDefinition = {
@@ -47,13 +62,32 @@ type AdminResourceKeyPath =
   | "/divisi"
   | "/proker"
   | "/berita"
+  | "/event"
   | "/galeri"
+  | "/hero"
   | "/prestasi"
   | "/struktur-organisasi";
 
 const optionalText = (value: string) => value.trim() || null;
 const optionalNumber = (value: string) => (value ? Number(value) : null);
 const optionalDate = (value: string) => value || null;
+
+/** Ubah nilai datetime-local ("YYYY-MM-DDTHH:mm") menjadi ISO string. */
+const datetimeToISO = (value: string) =>
+  value ? new Date(value).toISOString() : null;
+
+function eventStatus(value: string): components["schemas"]["EventInput"]["status"] {
+  return value === "terbit" ? "terbit" : "draf";
+}
+
+/** Ubah nama/judul menjadi slug URL yang aman (huruf kecil, tanda hubung). */
+function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 220);
+}
 
 function prokerStatus(value: string): components["schemas"]["ProkerInput"]["status"] {
   if (value === "berjalan" || value === "selesai") return value;
@@ -84,7 +118,7 @@ function mutationInput(
         resource: "/divisi",
         body: {
           nama_divisi: values.nama_divisi.trim(),
-          slug: values.slug.trim(),
+          slug: slugify(values.nama_divisi),
           deskripsi: optionalText(values.deskripsi),
         },
       };
@@ -101,17 +135,31 @@ function mutationInput(
         },
       };
     case "berita":
-    case "event":
       return {
         resource: "/berita",
         body: {
           judul: values.judul.trim(),
-          slug: values.slug.trim(),
-          kategori: key === "event" ? "event" : "berita",
+          slug: slugify(values.judul),
+          kategori: "berita",
           isi: values.isi.trim(),
           gambar_sampul: optionalText(values.gambar_sampul),
           tanggal: optionalDate(values.tanggal),
           status: beritaStatus(values.status),
+        },
+      };
+    case "event":
+      return {
+        resource: "/event",
+        body: {
+          judul: values.judul.trim(),
+          slug: slugify(values.judul),
+          deskripsi: optionalText(values.deskripsi),
+          gambar_sampul: optionalText(values.gambar_sampul),
+          lokasi: optionalText(values.lokasi),
+          waktu_mulai: datetimeToISO(values.waktu_mulai)!,
+          waktu_selesai: datetimeToISO(values.waktu_selesai),
+          link_pendaftaran: optionalText(values.link_pendaftaran),
+          status: eventStatus(values.status),
         },
       };
     case "galeri":
@@ -122,6 +170,17 @@ function mutationInput(
           deskripsi: optionalText(values.deskripsi),
           gambar: values.gambar.trim(),
           tanggal_kegiatan: optionalDate(values.tanggal_kegiatan),
+        },
+      };
+    case "hero":
+      return {
+        resource: "/hero",
+        body: {
+          judul: values.judul.trim(),
+          deskripsi_singkat: optionalText(values.deskripsi_singkat),
+          gambar: values.gambar.trim(),
+          urutan: values.urutan ? Number(values.urutan) : 0,
+          aktif: values.aktif === "true",
         },
       };
     case "prestasi":
@@ -176,17 +235,15 @@ const definitions: Record<AdminResourceKey, AdminResourceConfig> = {
   divisi: {
     key: "divisi",
     title: "Divisi",
-    description: "Kelola daftar divisi dan slug halaman publik.",
+    description: "Kelola daftar divisi organisasi.",
     path: "/divisi",
     idField: "id_divisi",
     columns: [
       { key: "nama_divisi", label: "Nama divisi" },
-      { key: "slug", label: "Slug" },
       { key: "deskripsi", label: "Deskripsi" },
     ],
     fields: [
       { name: "nama_divisi", label: "Nama divisi", required: true, maxLength: 100 },
-      { name: "slug", label: "Slug", required: true, maxLength: 120 },
       { name: "deskripsi", label: "Deskripsi", type: "textarea" },
     ],
   },
@@ -198,14 +255,24 @@ const definitions: Record<AdminResourceKey, AdminResourceConfig> = {
     idField: "id_proker",
     columns: [
       { key: "nama_proker", label: "Program" },
-      { key: "id_divisi", label: "ID Divisi" },
+      { key: "id_divisi", label: "Divisi" },
       { key: "status", label: "Status" },
       { key: "tanggal_mulai", label: "Mulai" },
     ],
     fields: [
       { name: "nama_proker", label: "Nama program", required: true, maxLength: 150 },
-      { name: "id_divisi", label: "ID Divisi", type: "number", required: true },
-      { name: "deskripsi", label: "Deskripsi", type: "textarea" },
+      {
+        name: "id_divisi",
+        label: "Nama divisi",
+        type: "select",
+        required: true,
+        optionsSource: {
+          path: "/divisi",
+          value: "id_divisi",
+          label: "nama_divisi",
+        },
+      },
+      { name: "deskripsi", label: "Deskripsi", type: "richtext", wide: true },
       { name: "tanggal_mulai", label: "Tanggal mulai", type: "date" },
       { name: "tanggal_selesai", label: "Tanggal selesai", type: "date" },
       {
@@ -233,8 +300,7 @@ const definitions: Record<AdminResourceKey, AdminResourceConfig> = {
       { key: "status", label: "Status" },
     ],
     fields: [
-      { name: "judul", label: "Judul", required: true, maxLength: 200 },
-      { name: "slug", label: "Slug", required: true, maxLength: 220 },
+      { name: "judul", label: "Judul", required: true, maxLength: 200, wide: true },
       { name: "isi", label: "Isi", type: "textarea", required: true },
       { name: "gambar_sampul", label: "URL gambar sampul" },
       { name: "tanggal", label: "Tanggal", type: "date" },
@@ -253,20 +319,31 @@ const definitions: Record<AdminResourceKey, AdminResourceConfig> = {
     key: "event",
     title: "Event",
     description: "Kelola agenda dan informasi event HIMATIKA.",
-    path: "/berita",
-    apiCategory: "event",
-    idField: "id_berita",
+    path: "/event",
+    idField: "id_event",
     columns: [
       { key: "judul", label: "Nama event" },
-      { key: "tanggal", label: "Tanggal" },
+      { key: "lokasi", label: "Tempat" },
+      { key: "waktu_mulai", label: "Waktu mulai" },
       { key: "status", label: "Status" },
     ],
     fields: [
-      { name: "judul", label: "Nama event", required: true, maxLength: 200 },
-      { name: "slug", label: "Slug", required: true, maxLength: 220 },
-      { name: "isi", label: "Deskripsi", type: "textarea", required: true },
+      { name: "judul", label: "Nama event", required: true, maxLength: 200, wide: true },
+      { name: "deskripsi", label: "Deskripsi", type: "textarea" },
       { name: "gambar_sampul", label: "URL gambar sampul" },
-      { name: "tanggal", label: "Tanggal", type: "date" },
+      { name: "lokasi", label: "Tempat", maxLength: 200 },
+      {
+        name: "waktu_mulai",
+        label: "Waktu mulai (tanggal & jam)",
+        type: "datetime",
+        required: true,
+      },
+      {
+        name: "waktu_selesai",
+        label: "Waktu selesai (opsional)",
+        type: "datetime",
+      },
+      { name: "link_pendaftaran", label: "Link pendaftaran", maxLength: 500 },
       {
         name: "status",
         label: "Status publikasi",
@@ -290,10 +367,49 @@ const definitions: Record<AdminResourceKey, AdminResourceConfig> = {
       { key: "tanggal_kegiatan", label: "Tanggal kegiatan" },
     ],
     fields: [
-      { name: "judul", label: "Judul", required: true, maxLength: 150 },
-      { name: "gambar", label: "URL gambar", required: true },
+      { name: "judul", label: "Judul", required: true, maxLength: 150, wide: true },
+      {
+        name: "gambar",
+        label: "Gambar",
+        type: "image",
+        required: true,
+        wide: true,
+      },
       { name: "deskripsi", label: "Deskripsi", type: "textarea" },
       { name: "tanggal_kegiatan", label: "Tanggal kegiatan", type: "date" },
+    ],
+  },
+  hero: {
+    key: "hero",
+    title: "Hero slide",
+    description: "Kelola slide hero (judul, deskripsi, dan gambar) untuk tampilan beranda.",
+    path: "/hero",
+    idField: "id_hero_slide",
+    columns: [
+      { key: "judul", label: "Judul" },
+      { key: "urutan", label: "Urutan" },
+      { key: "aktif", label: "Aktif" },
+    ],
+    fields: [
+      { name: "judul", label: "Judul", required: true, maxLength: 150, wide: true },
+      { name: "deskripsi_singkat", label: "Deskripsi singkat", type: "textarea" },
+      {
+        name: "gambar",
+        label: "Gambar",
+        type: "image",
+        required: true,
+        wide: true,
+      },
+      { name: "urutan", label: "Urutan", type: "number" },
+      {
+        name: "aktif",
+        label: "Status tampil",
+        type: "select",
+        options: [
+          { label: "Aktif", value: "true" },
+          { label: "Nonaktif", value: "false" },
+        ],
+      },
     ],
   },
   prestasi: {
@@ -314,7 +430,12 @@ const definitions: Record<AdminResourceKey, AdminResourceConfig> = {
       { name: "penyelenggara", label: "Penyelenggara", maxLength: 150 },
       { name: "tanggal", label: "Tanggal", type: "date" },
       { name: "deskripsi", label: "Deskripsi", type: "textarea" },
-      { name: "foto", label: "URL foto" },
+      {
+        name: "foto",
+        label: "Foto",
+        type: "image",
+        wide: true,
+      },
     ],
   },
   "struktur-organisasi": {
@@ -364,7 +485,22 @@ export function adminRowToForm(row: AdminRow, fields: AdminField[]) {
   return Object.fromEntries(
     fields.map((field) => {
       const value = Object.entries(row).find(([key]) => key === field.name)?.[1];
-      return [field.name, value === null || value === undefined ? "" : String(value)];
+      if (field.type === "datetime" && typeof value === "string" && value) {
+        const d = new Date(value);
+        if (!Number.isNaN(d.getTime())) {
+          const pad = (n: number) => String(n).padStart(2, "0");
+          return [
+            field.name,
+            `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
+              d.getDate(),
+            )}T${pad(d.getHours())}:${pad(d.getMinutes())}`,
+          ];
+        }
+      }
+      return [
+        field.name,
+        value === null || value === undefined ? "" : String(value),
+      ];
     }),
   );
 }

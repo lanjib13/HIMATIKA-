@@ -1,23 +1,18 @@
 import {
-  getAnggota,
   getBerita,
-  getDivisi,
   getEvents,
   getGaleri,
   getPrestasi,
   getProker,
   getPublicResourceDetail,
-  type Anggota,
   type Berita,
-  type Divisi,
+  type Event,
   type Galeri,
   type Prestasi,
   type Proker,
 } from "./queries";
 
 export type PublicCollectionKind =
-  | "anggota"
-  | "divisi"
   | "proker"
   | "berita"
   | "event"
@@ -28,6 +23,7 @@ export type PublicCollectionItem = {
   id: number;
   title: string;
   href: string;
+  slug?: string;
   category?: string | null;
   date?: string | null;
   image?: string | null;
@@ -44,22 +40,25 @@ export type PublicDetail = {
   facts: { label: string; value: string }[];
 };
 
-function memberItem(member: Anggota): PublicCollectionItem {
-  return {
-    id: member.id_anggota ?? 0,
-    title: member.nama ?? "Anggota HIMATIKA",
-    href: `/anggota/${member.id_anggota}`,
-    image: member.foto,
-  };
+function formatDateLong(value?: string | null): string {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return d.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 }
 
-function divisionItem(division: Divisi): PublicCollectionItem {
-  return {
-    id: division.id_divisi ?? 0,
-    title: division.nama_divisi ?? "Divisi HIMATIKA",
-    href: `/divisi/${division.id_divisi}`,
-    description: division.deskripsi,
-  };
+function formatTimeOfDay(value?: string | null): string {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return d.toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function programItem(program: Proker): PublicCollectionItem {
@@ -77,11 +76,26 @@ function newsItem(news: Berita): PublicCollectionItem {
   return {
     id: news.id_berita ?? 0,
     title: news.judul ?? "Informasi HIMATIKA",
-    href: `/${route}/${news.id_berita}`,
+    href: `/${route}/${news.slug}`,
+    slug: news.slug,
     category: news.kategori,
     date: news.tanggal,
     image: news.gambar_sampul,
     description: news.isi,
+  };
+}
+
+function eventItem(event: Event): PublicCollectionItem {
+  return {
+    id: event.id_event ?? 0,
+    title: event.judul ?? "Event HIMATIKA",
+    href: `/event/${event.slug}`,
+    slug: event.slug,
+    category: "event",
+    date: event.waktu_mulai,
+    image: event.gambar_sampul,
+    description: event.deskripsi,
+    meta: event.lokasi ?? "",
   };
 }
 
@@ -114,16 +128,12 @@ export async function getPublicCollection(
   kind: PublicCollectionKind,
 ): Promise<PublicCollectionItem[]> {
   switch (kind) {
-    case "anggota":
-      return (await getAnggota(100)).map(memberItem);
-    case "divisi":
-      return (await getDivisi(100)).map(divisionItem);
     case "proker":
       return (await getProker(100)).map(programItem);
     case "berita":
       return (await getBerita(100)).map(newsItem);
     case "event":
-      return (await getEvents(100)).map(newsItem);
+      return (await getEvents(100)).map(eventItem);
     case "galeri":
       return (await getGaleri(100)).map(galleryItem);
     case "prestasi":
@@ -136,28 +146,6 @@ export async function getPublicDetail(
   id: number,
 ): Promise<PublicDetail> {
   switch (kind) {
-    case "anggota": {
-      const item = await getPublicResourceDetail("anggota", id);
-      return {
-        title: item.nama ?? "Anggota HIMATIKA",
-        category: "Anggota HIMATIKA",
-        image: item.foto,
-        facts: [
-          ...(item.id_divisi
-            ? [{ label: "ID divisi", value: String(item.id_divisi) }]
-            : []),
-        ],
-      };
-    }
-    case "divisi": {
-      const item = await getPublicResourceDetail("divisi", id);
-      return {
-        title: item.nama_divisi ?? "Divisi HIMATIKA",
-        category: "Divisi",
-        description: item.deskripsi,
-        facts: item.slug ? [{ label: "Halaman", value: item.slug }] : [],
-      };
-    }
     case "proker": {
       const item = await getPublicResourceDetail("proker", id);
       return {
@@ -178,21 +166,42 @@ export async function getPublicDetail(
         ],
       };
     }
-    case "berita":
-    case "event": {
+    case "berita": {
       const item = await getPublicResourceDetail("berita", id);
-      if (item.kategori !== kind) {
-        throw new Error(
-          `${kind === "event" ? "Event" : "Berita"} tidak ditemukan.`,
-        );
+      if (item.kategori !== undefined && item.kategori !== "berita") {
+        throw new Error("Berita tidak ditemukan.");
       }
       return {
         title: item.judul ?? "Informasi HIMATIKA",
-        category: kind === "event" ? "Event" : "Berita",
+        category: "Berita",
         description: item.isi,
         image: item.gambar_sampul,
         date: item.tanggal,
         facts: [],
+      };
+    }
+    case "event": {
+      const item = await getPublicResourceDetail("event", id);
+      return {
+        title: item.judul ?? "Event HIMATIKA",
+        category: "Event",
+        description: item.deskripsi,
+        image: item.gambar_sampul,
+        date: item.waktu_mulai,
+        facts: [
+          ...(item.lokasi ? [{ label: "Tempat", value: item.lokasi }] : []),
+          ...(item.waktu_mulai
+            ? [{ label: "Tanggal", value: formatDateLong(item.waktu_mulai) }]
+            : []),
+          ...(item.waktu_mulai
+            ? [
+                {
+                  label: "Waktu",
+                  value: formatTimeOfDay(item.waktu_mulai),
+                },
+              ]
+            : []),
+        ],
       };
     }
     case "galeri": {

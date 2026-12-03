@@ -5,15 +5,19 @@ type Profil = components["schemas"]["Profil"];
 type Divisi = components["schemas"]["Divisi"];
 type Anggota = components["schemas"]["Anggota"];
 type Berita = components["schemas"]["Berita"];
+type Event = components["schemas"]["Event"];
 type Proker = components["schemas"]["Proker"];
 type Galeri = components["schemas"]["Galeri"];
 type Prestasi = components["schemas"]["Prestasi"];
+type HeroSlide = components["schemas"]["HeroSlide"];
 type AspirasiInput = components["schemas"]["AspirasiInput"];
+type StrukturOrganisasi = components["schemas"]["StrukturOrganisasi"];
 
 type ApiEnvelope<T> = {
   success?: boolean;
   message?: string;
   data?: T;
+  pagination?: components["schemas"]["Pagination"];
 };
 
 export class ApiRequestError extends Error {
@@ -140,6 +144,24 @@ export async function getAnggota(limit = 6) {
   );
 }
 
+export async function getStruktur(periode?: string) {
+  const { data, error, response } = await api.GET("/struktur-organisasi", {
+    params: {
+      query: periode ? { periode } : {},
+    },
+  });
+  if (!response.ok) {
+    throw new ApiRequestError(
+      getErrorMessage(error, response.status),
+      response.status,
+    );
+  }
+  return requireList<StrukturOrganisasi>(
+    requireData<StrukturOrganisasi[]>(data, response.status),
+    response.status,
+  );
+}
+
 async function getPublishedContent(
   limit: number,
   kategori: "berita" | "event",
@@ -163,18 +185,22 @@ export function getBerita(limit = 3) {
   return getPublishedContent(limit, "berita");
 }
 
-export function getEvents(limit = 3) {
-  return getPublishedContent(limit, "event");
+export async function getEvents(limit = 3) {
+  const { data, error, response } = await api.GET("/event", {
+    params: { query: { page: 1, limit } },
+  });
+  if (!response.ok) {
+    throw new ApiRequestError(
+      getErrorMessage(error, response.status),
+      response.status,
+    );
+  }
+  return requireList<Event>(
+    requireData<Event[]>(data, response.status),
+    response.status,
+  );
 }
 
-export async function getPublicResourceDetail(
-    resource: "anggota",
-    id: number,
-  ): Promise<Anggota>;
-export async function getPublicResourceDetail(
-    resource: "divisi",
-    id: number,
-  ): Promise<Divisi>;
 export async function getPublicResourceDetail(
     resource: "proker",
     id: number,
@@ -184,6 +210,10 @@ export async function getPublicResourceDetail(
     id: number,
   ): Promise<Berita>;
 export async function getPublicResourceDetail(
+    resource: "event",
+    id: number,
+  ): Promise<Event>;
+export async function getPublicResourceDetail(
     resource: "galeri",
     id: number,
   ): Promise<Galeri>;
@@ -192,34 +222,15 @@ export async function getPublicResourceDetail(
     id: number,
   ): Promise<Prestasi>;
 export async function getPublicResourceDetail(
-    resource: "anggota" | "divisi" | "proker" | "berita" | "galeri" | "prestasi",
+    resource:
+      | "proker"
+      | "berita"
+      | "event"
+      | "galeri"
+      | "prestasi",
     id: number,
   ) {
     switch (resource) {
-      case "anggota": {
-        const { data, error, response } = await api.GET("/anggota/{id}", {
-          params: { path: { id } },
-        });
-        if (!response.ok) {
-          throw new ApiRequestError(
-            getErrorMessage(error, response.status),
-            response.status,
-          );
-        }
-        return requireData<Anggota>(data, response.status);
-      }
-      case "divisi": {
-        const { data, error, response } = await api.GET("/divisi/{id}", {
-          params: { path: { id } },
-        });
-        if (!response.ok) {
-          throw new ApiRequestError(
-            getErrorMessage(error, response.status),
-            response.status,
-          );
-        }
-        return requireData<Divisi>(data, response.status);
-      }
       case "proker": {
         const { data, error, response } = await api.GET("/proker/{id}", {
           params: { path: { id } },
@@ -243,6 +254,18 @@ export async function getPublicResourceDetail(
           );
         }
         return requireData<Berita>(data, response.status);
+      }
+      case "event": {
+        const { data, error, response } = await api.GET("/event/{id}", {
+          params: { path: { id } },
+        });
+        if (!response.ok) {
+          throw new ApiRequestError(
+            getErrorMessage(error, response.status),
+            response.status,
+          );
+        }
+        return requireData<Event>(data, response.status);
       }
       case "galeri": {
         const { data, error, response } = await api.GET("/galeri/{id}", {
@@ -303,6 +326,54 @@ export async function getPrestasi(limit = 3) {
   );
 }
 
+export async function getHeroSlides(limit = 10) {
+  const { data, error, response } = await api.GET("/hero", {
+    params: { query: { page: 1, limit } },
+  });
+  if (!response.ok) {
+    throw new ApiRequestError(
+      getErrorMessage(error, response.status),
+      response.status,
+    );
+  }
+  const slides = requireList<HeroSlide>(
+    requireData<HeroSlide[]>(data, response.status),
+    response.status,
+  );
+  return slides
+    .filter((slide) => slide.aktif === true)
+    .sort((a, b) => (a.urutan ?? 0) - (b.urutan ?? 0));
+}
+
+async function getListTotal(path: "/divisi" | "/proker" | "/anggota" | "/prestasi") {
+  const { data, error, response } = await api.GET(path, {
+    params: { query: { page: 1, limit: 1 } },
+  });
+  if (!response.ok) {
+    throw new ApiRequestError(
+      getErrorMessage(error, response.status),
+      response.status,
+    );
+  }
+  return data?.pagination?.total_data ?? 0;
+}
+
+export function countDivisi() {
+  return getListTotal("/divisi");
+}
+
+export function countProker() {
+  return getListTotal("/proker");
+}
+
+export function countAnggota() {
+  return getListTotal("/anggota");
+}
+
+export function countPrestasi() {
+  return getListTotal("/prestasi");
+}
+
 export async function sendAspirasi(input: AspirasiInput) {
   const { data, error, response } = await api.POST("/aspirasi", {
     body: input,
@@ -327,7 +398,9 @@ export type {
   Anggota,
   Berita,
   Divisi,
+  Event,
   Galeri,
+  HeroSlide,
   Prestasi,
   Profil,
   Proker,

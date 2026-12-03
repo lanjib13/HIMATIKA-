@@ -1,5 +1,5 @@
-import TokrafInfoPage from "@/components/sections/tokraf/TokrafInfoPage";
+import TokrafTentangPage from "@/components/sections/tokraf/TokrafTentangPage";
 
 export default function TokrafAboutPage() {
-  return <TokrafInfoPage page="tentang" />;
+  return <TokrafTentangPage />;
 }

@@ -7,6 +7,7 @@ export const ADMIN_NAVIGATION = [
   { href: "/dashboard/berita", label: "Berita", icon: "06" },
   { href: "/dashboard/event", label: "Event", icon: "07" },
   { href: "/dashboard/galeri", label: "Galeri", icon: "08" },
+  { href: "/dashboard/hero", label: "Hero slide", icon: "19" },
   { href: "/dashboard/prestasi", label: "Prestasi", icon: "09" },
   {
     href: "/dashboard/struktur-organisasi",

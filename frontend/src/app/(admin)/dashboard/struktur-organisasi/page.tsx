@@ -1,5 +1,5 @@
-import ResourceManager from "@/components/sections/admin/resource-manager";
+import StrukturManager from "@/components/sections/admin/struktur-manager";
 
-export default function OrganizationStructureAdminPage() {
-  return <ResourceManager resourceKey="struktur-organisasi" />;
+export default function StrukturAdminPage() {
+  return <StrukturManager />;
 }
