@@ -64,13 +64,10 @@ function KatalogContent() {
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
-            <span className="type-eyebrow text-[#630100]">
-              Merchandise &amp; Produksi
-            </span>
-            <h1 className="type-h1 font-display mt-1 tracking-wide text-[#630100] uppercase">
+            <h1 className="font-display text-2xl tracking-wide text-[#630100] uppercase sm:text-3xl">
               Katalog Produk TOKRAF
             </h1>
-            <p className="mt-2 max-w-xl text-xs leading-relaxed text-neutral-600 sm:text-sm">
+            <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-neutral-600 sm:text-sm">
               Pilih item untuk melihat spesifikasi varian, harga bertingkat
               berdasarkan kuantitas, atau langsung masukkan ke nota estimasi.
             </p>

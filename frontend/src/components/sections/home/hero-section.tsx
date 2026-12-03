@@ -8,15 +8,7 @@ import { useReveal } from "@/hooks/use-reveal";
 
 const SLIDE_INTERVAL_MS = 5000;
 
-const FALLBACK_HEADLINE = (
-  <>
-    Pusat Inovasi
-    <br />
-    &amp; Kolaborasi
-    <br />
-    Mahasiswa Informatika
-  </>
-);
+const FALLBACK_HEADLINE = "HIMATIKA UNU Yogyakarta";
 
 const FALLBACK_DESCRIPTION =
   "Wadah bagi mahasiswa Informatika untuk berkarya, berkolaborasi, dan bertumbuh melalui program kerja, pelatihan, serta kompetisi yang berdampak.";
@@ -68,21 +60,17 @@ export default function HeroSection({}: Record<string, never> = {}) {
     >
       {/* Stack latar belakang dengan efek paralaks + crossfade mulus antar slide */}
       <div aria-hidden="true" className="hero-bg-stack">
-        {slides.length > 0 ? (
-          slides.map((slide, index) => (
-            <div
-              className={`hero-bg hero-bg-layer${index === active ? " is-active" : ""}`}
-              key={slide.id_hero_slide ?? index}
-              style={
-                slide.gambar
-                  ? { backgroundImage: `url("${slide.gambar}")` }
-                  : undefined
-              }
-            />
-          ))
-        ) : (
-          <div className="hero-bg hero-bg-layer is-active" />
-        )}
+        {slides.map((slide, index) => (
+          <div
+            className={`hero-bg hero-bg-layer${index === active ? " is-active" : ""}`}
+            key={slide.id_hero_slide ?? index}
+            style={
+              slide.gambar
+                ? { backgroundImage: `url("${slide.gambar}")` }
+                : undefined
+            }
+          />
+        ))}
         <div className="hero-bg-overlay" />
       </div>
 
@@ -93,13 +81,7 @@ export default function HeroSection({}: Record<string, never> = {}) {
           key={current?.id_hero_slide ?? "fallback"}
         >
           <h1 id="hero-title">
-            {current?.judul ? (
-              current.judul
-            ) : !loading ? (
-              FALLBACK_HEADLINE
-            ) : (
-              "Himpunan Mahasiswa Informatika"
-            )}
+            {current?.judul ? current.judul : FALLBACK_HEADLINE}
           </h1>
 
           <p className="hero-description">
@@ -107,7 +89,7 @@ export default function HeroSection({}: Record<string, never> = {}) {
               ? current.deskripsi_singkat
               : !loading
                 ? FALLBACK_DESCRIPTION
-                : "Memuat…"}
+                : ""}
           </p>
         </div>
 

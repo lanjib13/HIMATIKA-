@@ -22,11 +22,10 @@ export default function TokrafKontakPage() {
         <Breadcrumb current="Kontak" />
 
         <div className="max-w-2xl">
-          <span className="type-eyebrow text-[#630100]">Layanan Pelanggan</span>
-          <h1 className="type-h1 font-display mt-1 tracking-wide text-[#630100] uppercase">
+          <h1 className="font-display text-2xl tracking-wide text-[#630100] uppercase sm:text-3xl">
             Kontak &amp; Sekretariat TOKRAF
           </h1>
-          <p className="mt-2 text-xs leading-relaxed text-neutral-600 sm:text-sm">
+          <p className="mt-1.5 text-xs leading-relaxed text-neutral-600 sm:text-sm">
             Hubungi tim Ekonomi Kreatif {profile.nama_toko} untuk konsultasi
             desain, cek ketersediaan stok merchandise, atau konfirmasi pesanan
             partai besar.
@@ -37,10 +36,10 @@ export default function TokrafKontakPage() {
           {/* Contact Details Cards */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-7">
             <div className="glass-card p-6">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#630100] text-xs font-bold text-white">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#630100] text-xs font-bold text-white">
                 WA
               </span>
-              <h2 className="type-h3 font-display mt-4 tracking-wide text-[#630100] uppercase">
+              <h2 className="font-display mt-4 text-base tracking-wide text-[#630100] uppercase sm:text-lg">
                 WhatsApp Admin TOKRAF
               </h2>
               <p className="mt-1.5 text-sm font-semibold text-neutral-900">
@@ -52,10 +51,10 @@ export default function TokrafKontakPage() {
             </div>
 
             <div className="glass-card p-6">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#630100] text-xs font-bold text-white">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#630100] text-xs font-bold text-white">
                 ID
               </span>
-              <h2 className="type-h3 font-display mt-4 tracking-wide text-[#630100] uppercase">
+              <h2 className="font-display mt-4 text-base tracking-wide text-[#630100] uppercase sm:text-lg">
                 Info Kontak Resmi
               </h2>
               <p className="mt-1.5 text-xs leading-relaxed font-medium text-neutral-800 sm:text-sm">
@@ -67,7 +66,7 @@ export default function TokrafKontakPage() {
             </div>
 
             <div className="glass-card p-6 sm:col-span-2">
-              <h2 className="type-h3 font-display tracking-wide text-[#630100] uppercase">
+              <h2 className="font-display text-base tracking-wide text-[#630100] uppercase sm:text-lg">
                 Jam Operasional Layanan
               </h2>
               <div className="mt-3 grid grid-cols-1 gap-3 text-xs text-neutral-600 sm:grid-cols-2">
@@ -92,12 +91,9 @@ export default function TokrafKontakPage() {
           </div>
 
           {/* Direct WhatsApp Action Card */}
-          <div className="glass-card flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
+          <div className="glass-card flex flex-col justify-between p-6 sm:p-7 lg:col-span-5">
             <div>
-              <span className="type-eyebrow text-[#630100]">
-                Konsultasi Cepat
-              </span>
-              <h2 className="type-h2 font-display mt-1 tracking-wide text-neutral-900 uppercase">
+              <h2 className="font-display text-lg tracking-wide text-neutral-900 uppercase sm:text-[22px]">
                 Chat Langsung dengan Admin
               </h2>
               <p className="mt-3 text-xs leading-relaxed text-neutral-600 sm:text-sm">

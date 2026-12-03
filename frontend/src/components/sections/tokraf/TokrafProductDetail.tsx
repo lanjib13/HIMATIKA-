@@ -111,14 +111,11 @@ function ProductDetailContent() {
         <Breadcrumb current={product.nama} />
 
         {/* Title Header */}
-        <div className="mb-8">
-          <span className="type-eyebrow text-[#630100]">
-            Spesifikasi &amp; Simulasi Harga
-          </span>
-          <h1 className="type-h1 font-display mt-1 tracking-wide text-[#630100] uppercase">
+        <div className="mb-7">
+          <h1 className="font-display text-2xl tracking-wide text-[#630100] uppercase sm:text-3xl">
             Detail Produk &mdash; {product.nama}
           </h1>
-          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-neutral-600 sm:text-sm">
+          <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-neutral-600 sm:text-sm">
             {product.deskripsi}
           </p>
         </div>
@@ -168,7 +165,7 @@ function ProductDetailContent() {
 
             {/* Info Card */}
             <div className="glass-card p-5">
-              <h2 className="type-h3 font-display tracking-wide text-[#630100] uppercase">
+              <h2 className="font-display text-base tracking-wide text-[#630100] uppercase sm:text-lg">
                 Informasi Produksi &amp; Layanan
               </h2>
               <ul className="mt-3 space-y-2 text-xs text-neutral-600">
@@ -197,12 +194,12 @@ function ProductDetailContent() {
           </div>
 
           {/* Right: Variant Configurator & Calculator CTA */}
-          <div className="glass-card p-6 sm:p-8 lg:col-span-7">
-            <h2 className="type-h2 font-display tracking-wide text-[#630100] uppercase">
+          <div className="glass-card p-6 sm:p-7 lg:col-span-7">
+            <h2 className="font-display text-lg tracking-wide text-[#630100] uppercase sm:text-[22px]">
               Konfigurasi Varian &amp; Jumlah Pesanan
             </h2>
 
-            <div className="mt-6 space-y-6">
+            <div className="mt-5 space-y-5">
               {product.variants.map((variant, vIdx) => (
                 <div key={variant.name}>
                   <div className="flex items-center justify-between">
@@ -349,10 +346,10 @@ function ProductDetailContent() {
               </div>
 
               {/* Price Summary Box */}
-              <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#630100]/15 bg-[#630100]/5 p-5 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-4 rounded-lg border border-[#630100]/15 bg-[#630100]/5 p-4 sm:flex-row sm:items-center sm:p-5">
                 <div>
                   <p className="text-xs text-neutral-500">Harga per Pcs:</p>
-                  <p className="font-display text-2xl tracking-wide text-[#630100]">
+                  <p className="font-display text-xl tracking-wide text-[#630100]">
                     {formatRupiah(unitPrice)}
                   </p>
                 </div>
@@ -361,7 +358,7 @@ function ProductDetailContent() {
                   <p className="text-xs text-neutral-500">
                     Total Subtotal ({quantity} Pcs):
                   </p>
-                  <p className="font-display text-3xl tracking-wide text-[#630100]">
+                  <p className="font-display text-2xl tracking-wide text-[#630100]">
                     {formatRupiah(subtotal)}
                   </p>
                 </div>
@@ -383,8 +380,8 @@ function ProductDetailContent() {
         </div>
 
         {/* Matriks Pricelist & Daftar Harga Lengkap */}
-        <section className="mt-14">
-          <h2 className="type-h2 font-display tracking-wide text-[#630100] uppercase">
+        <section className="mt-12">
+          <h2 className="font-display text-xl tracking-wide text-[#630100] uppercase sm:text-2xl">
             Matriks Pricelist &amp; Daftar Harga Bertingkat
           </h2>
 

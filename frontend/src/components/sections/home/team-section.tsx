@@ -6,11 +6,11 @@ import { getDivisi, getProker, getStruktur } from "@/lib/api/queries";
 import type { components } from "@/lib/api/schema";
 import { ResourceStatus } from "@/components/ui/ResourceStatus";
 import { useApiResource } from "@/hooks/use-api-resource";
+import { ArrowUpRightIcon } from "@/components/ui/Icons";
 import { MemberFannedDeck } from "./MemberFannedDeck";
 
 type Divisi = components["schemas"]["Divisi"];
 type Proker = components["schemas"]["Proker"];
-type Struktur = components["schemas"]["StrukturOrganisasi"];
 
 const PERIODE = "2026/2027";
 const BPH_TAB = "bph";
@@ -63,7 +63,7 @@ export default function TeamSection() {
   const proker = useApiResource(loadProker);
   const struktur = useApiResource(loadStruktur);
 
-  const divisiList: Divisi[] = divisi.data ?? [];
+  const divisiList: Divisi[] = useMemo(() => divisi.data ?? [], [divisi.data]);
 
   const tabs = useMemo(
     () => [
@@ -193,7 +193,8 @@ export default function TeamSection() {
                     href={`/proker/${program.id_proker}`}
                     key={program.id_proker}
                   >
-                    {program.nama_proker}
+                    <span>{program.nama_proker}</span>
+                    <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0" />
                   </Link>
                 ))}
               </div>
