@@ -52,7 +52,7 @@ export default function TokrafHomePage() {
 
         {/* Header Compact */}
         <div className="mb-6">
-          <h1 className="type-h1 font-display tracking-wide text-[#630100] uppercase">
+          <h1 className="font-display text-2xl tracking-wide text-[#630100] uppercase sm:text-3xl">
             {profile.nama_toko || "TOKRAF - TOKO KREATIF HIMATIKA"}
           </h1>
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-neutral-600 sm:text-sm">

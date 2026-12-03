@@ -36,10 +36,7 @@ export default function TokrafTentangPage() {
 
         <div className="glass-card grid grid-cols-1 items-center gap-8 p-7 sm:p-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <span className="type-eyebrow text-[#630100]">
-              Divisi Ekonomi Kreatif HIMATIKA
-            </span>
-            <h1 className="type-h1 font-display mt-1 tracking-wide text-[#630100] uppercase">
+            <h1 className="font-display text-2xl tracking-wide text-[#630100] uppercase sm:text-3xl">
               Tentang {profile.nama_toko || "TOKRAF HIMATIKA"}
             </h1>
             <p className="mt-4 text-xs leading-relaxed text-neutral-600 sm:text-sm">

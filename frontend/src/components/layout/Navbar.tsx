@@ -7,9 +7,10 @@ import { useOrganizationProfile } from "@/components/sections/home/profile-conte
 import { useTokrafStore } from "@/components/sections/tokraf/demo-store";
 import { formatWhatsAppNumber } from "@/components/sections/tokraf/tokraf-subnav";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import { ArrowUpRightIcon, MenuIcon, XIcon } from "@/components/ui/Icons";
 
 const MAIN_NAV = [
-  { href: "/#tentang", label: "About" },
+  { href: "/#tentang", label: "Tentang" },
   { href: "/#divisi", label: "Divisi" },
   { href: "/#event", label: "Event" },
   { href: "/#prestasi", label: "Prestasi" },
@@ -64,9 +65,11 @@ function NavContent({
 }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const onHero = pathname === "/";
   const onTokraf = pathname.startsWith("/tokraf");
+  const navItems = onTokraf ? TOKRAF_NAV : MAIN_NAV;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -75,10 +78,19 @@ function NavContent({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
   const headerClass = [
     "site-header",
     onHero ? "site-header-hero" : "",
-    onHero && !scrolled ? "is-top" : "is-glass",
+    onHero && !scrolled && !mobileOpen ? "is-top" : "is-glass",
   ]
     .filter(Boolean)
     .join(" ");
@@ -103,6 +115,7 @@ function NavContent({
       aria-label={`${organizationName}, beranda`}
       className="brand"
       href="/"
+      onClick={() => setMobileOpen(false)}
     >
       {logo ? (
         <span className="brand-mark">
@@ -160,6 +173,19 @@ function NavContent({
                 </svg>
                 <span>Chat Admin</span>
               </a>
+              <button
+                aria-expanded={mobileOpen}
+                aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
+                className="mobile-menu-trigger"
+                onClick={() => setMobileOpen((open) => !open)}
+                type="button"
+              >
+                {mobileOpen ? (
+                  <XIcon className="h-5 w-5" />
+                ) : (
+                  <MenuIcon className="h-5 w-5" />
+                )}
+              </button>
             </div>
           </>
         ) : (
@@ -184,10 +210,71 @@ function NavContent({
               <Link className="header-cta" href="/aspirasi">
                 Sampaikan aspirasi
               </Link>
+              <button
+                aria-expanded={mobileOpen}
+                aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
+                className="mobile-menu-trigger"
+                onClick={() => setMobileOpen((open) => !open)}
+                type="button"
+              >
+                {mobileOpen ? (
+                  <XIcon className="h-5 w-5" />
+                ) : (
+                  <MenuIcon className="h-5 w-5" />
+                )}
+              </button>
             </div>
           </>
         )}
       </div>
+
+      {/* Menu Mobile Drawer */}
+      {mobileOpen && (
+        <nav aria-label="Menu mobile" className="mobile-nav-panel">
+          <div className="mobile-nav-links">
+            {navItems.map((link) => {
+              const active = onTokraf
+                ? isTokrafActive(link.href)
+                : isMainActive(link.href);
+              return (
+                <Link
+                  className={active ? "is-active" : undefined}
+                  href={link.href}
+                  key={link.href}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <span>{link.label}</span>
+                  <ArrowUpRightIcon className="h-4 w-4 shrink-0" />
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="mobile-nav-cta-row">
+            {onTokraf ? (
+              <a
+                className="mobile-nav-cta"
+                href={waHref}
+                onClick={() => setMobileOpen(false)}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                <span>Chat Admin TOKRAF</span>
+                <ArrowUpRightIcon className="h-4 w-4 shrink-0" />
+              </a>
+            ) : (
+              <Link
+                className="mobile-nav-cta"
+                href="/aspirasi"
+                onClick={() => setMobileOpen(false)}
+              >
+                <span>Sampaikan Aspirasi</span>
+                <ArrowUpRightIcon className="h-4 w-4 shrink-0" />
+              </Link>
+            )}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

@@ -49,11 +49,10 @@ export default function TokrafCaraPesanPage() {
         <Breadcrumb current="Cara Pesan" />
 
         <div className="max-w-2xl">
-          <span className="type-eyebrow text-[#630100]">Panduan Pemesanan</span>
-          <h1 className="type-h1 font-display mt-1 tracking-wide text-[#630100] uppercase">
+          <h1 className="font-display text-2xl tracking-wide text-[#630100] uppercase sm:text-3xl">
             Cara Pemesanan &amp; Ketentuan COD
           </h1>
-          <p className="mt-2 text-xs leading-relaxed text-neutral-600 sm:text-sm">
+          <p className="mt-1.5 text-xs leading-relaxed text-neutral-600 sm:text-sm">
             Ikuti empat langkah praktis berikut untuk memesan merchandise resmi
             maupun kebutuhan produksi organisasi melalui {profile.nama_toko}.
           </p>
@@ -64,7 +63,7 @@ export default function TokrafCaraPesanPage() {
           {STEPS.map((step) => (
             <div key={step.num} className="glass-card flex flex-col p-6">
               <div className="flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#630100] text-xs font-bold text-white">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#630100] text-xs font-bold text-white">
                   {step.num}
                 </span>
                 <span className="font-display text-3xl text-[#630100]/20">
@@ -72,7 +71,7 @@ export default function TokrafCaraPesanPage() {
                 </span>
               </div>
 
-              <h2 className="type-h3 font-display mt-4 tracking-wide text-[#630100] uppercase">
+              <h2 className="font-display mt-4 text-base tracking-wide text-[#630100] uppercase sm:text-lg">
                 {step.title}
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-neutral-600">
@@ -84,8 +83,8 @@ export default function TokrafCaraPesanPage() {
 
         {/* Ketentuan & CTA */}
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="glass-card p-6 sm:p-8 lg:col-span-8">
-            <h2 className="type-h2 font-display tracking-wide text-[#630100] uppercase">
+          <div className="glass-card p-6 sm:p-7 lg:col-span-8">
+            <h2 className="font-display text-lg tracking-wide text-[#630100] uppercase sm:text-[22px]">
               Syarat &amp; Ketentuan Layanan
             </h2>
             <ul className="mt-4 space-y-3 text-xs leading-relaxed text-neutral-600 sm:text-sm">
@@ -98,10 +97,9 @@ export default function TokrafCaraPesanPage() {
             </ul>
           </div>
 
-          <div className="glass-card flex flex-col justify-between p-6 sm:p-8 lg:col-span-4">
+          <div className="glass-card flex flex-col justify-between p-6 sm:p-7 lg:col-span-4">
             <div>
-              <span className="type-eyebrow text-[#630100]">Siap Order?</span>
-              <h3 className="type-h2 font-display mt-1 tracking-wide text-neutral-900 uppercase">
+              <h3 className="font-display text-lg tracking-wide text-neutral-900 uppercase sm:text-[22px]">
                 Mulai Hitung Estimasi Sekarang
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-neutral-500">

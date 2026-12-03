@@ -230,14 +230,11 @@ function KalkulatorContent() {
         <Breadcrumb current="Kalkulator Nota" />
 
         {/* Header */}
-        <div className="mb-8">
-          <span className="type-eyebrow text-[#630100]">
-            Simulasi Harga Bertingkat
-          </span>
-          <h1 className="type-h1 font-display mt-1 tracking-wide text-[#630100] uppercase">
+        <div className="mb-7">
+          <h1 className="font-display text-2xl tracking-wide text-[#630100] uppercase sm:text-3xl">
             Kalkulator Nota Estimasi Pesanan
           </h1>
-          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-neutral-600 sm:text-sm">
+          <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-neutral-600 sm:text-sm">
             Pilih produk, atur varian serta jumlah pesanan untuk melihat
             penyesuaian harga grosir secara otomatis, lalu kirim nota ke
             WhatsApp Admin TOKRAF.
