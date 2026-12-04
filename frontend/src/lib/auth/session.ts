@@ -15,9 +15,14 @@ export async function getAdminAccessToken() {
 }
 
 export function getHimatikaApiUrl(path: string) {
-  const baseUrl = (
+  const rawBaseUrl = (
     process.env.HIMATIKA_API_URL ?? "http://localhost:5000/api/v1"
-  ).replace(/\/+$/, "");
+  )
+    .trim()
+    .replace(/\/+$/, "");
+  const baseUrl = /\/api\/v1$/i.test(rawBaseUrl)
+    ? rawBaseUrl
+    : `${rawBaseUrl}/api/v1`;
   return `${baseUrl}/${path.replace(/^\/+/, "")}`;
 }
 
