@@ -208,7 +208,7 @@ function EventDetailView({ data }: { data: PublicDetail }) {
                 <div className="event-reg-empty">
                   Link pendaftaran belum tersedia
                 </div>
-                <Link className="event-reg-secondary" href="/#aspirasi">
+                <Link className="event-reg-secondary" href="/aspirasi">
                   <span>Hubungi Pengurus</span>
                   <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0" />
                 </Link>

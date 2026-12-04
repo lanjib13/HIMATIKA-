@@ -6649,6 +6649,12 @@ a:focus-visible {
   padding: 82px max(56px, calc((100% - 1440px) / 2)) 110px;
 }
 
+.public-interior > .about-section,
+.public-interior > .team-section {
+  padding-inline: 0;
+  padding-top: 24px;
+}
+
 .public-page-heading {
   max-width: 760px;
   margin-bottom: 48px;

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 const LABELS: Record<string, string> = {
   profil: "Tentang",
+  divisi: "Divisi",
   proker: "Program kerja",
   berita: "Berita",
   event: "Event",

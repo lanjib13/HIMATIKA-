@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { getHeroSlides, type HeroSlide } from "@/lib/api/queries";
@@ -94,10 +95,10 @@ export default function HeroSection({}: Record<string, never> = {}) {
         </div>
 
         <div className="hero-actions">
-          <a className="button button-primary" href="#program-kerja">
+          <Link className="button button-primary" href="/proker">
             Eksplorasi Proker
             <ArrowRightIcon className="h-[18px] w-[18px] shrink-0" />
-          </a>
+          </Link>
         </div>
 
         {/* Indicator slide dengan progress bar 5 detik */}

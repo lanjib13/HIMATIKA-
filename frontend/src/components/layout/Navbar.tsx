@@ -10,13 +10,13 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 import { ArrowUpRightIcon, MenuIcon, XIcon } from "@/components/ui/Icons";
 
 const MAIN_NAV = [
-  { href: "/#tentang", label: "About" },
-  { href: "/#divisi", label: "Divisi" },
-  { href: "/#event", label: "Event" },
-  { href: "/#prestasi", label: "Prestasi" },
-  { href: "/#informasi", label: "Berita" },
-  { href: "/#galeri", label: "Galeri" },
-  { href: "/#tokraf-store", label: "TOKRAF" },
+  { href: "/tentang", label: "About" },
+  { href: "/divisi", label: "Divisi" },
+  { href: "/event", label: "Event" },
+  { href: "/prestasi", label: "Prestasi" },
+  { href: "/berita", label: "Berita" },
+  { href: "/galeri", label: "Galeri" },
+  { href: "/tokraf", label: "TOKRAF" },
 ];
 
 const TOKRAF_NAV = [
@@ -106,8 +106,8 @@ function NavContent({
   }
 
   function isMainActive(href: string) {
-    if (href.includes("tokraf")) return onTokraf;
-    return false;
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   const brand = (
