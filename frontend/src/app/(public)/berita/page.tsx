@@ -1,5 +1,5 @@
-import PublicCollectionPage from "@/components/sections/public/PublicCollectionPage";
+import NewsPortalPage from "@/components/sections/public/NewsPortalPage";
 
 export default function NewsPage() {
-  return <PublicCollectionPage kind="berita" />;
+  return <NewsPortalPage />;
 }

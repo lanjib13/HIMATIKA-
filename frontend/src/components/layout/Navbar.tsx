@@ -10,7 +10,7 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 import { ArrowUpRightIcon, MenuIcon, XIcon } from "@/components/ui/Icons";
 
 const MAIN_NAV = [
-  { href: "/#tentang", label: "Tentang" },
+  { href: "/#tentang", label: "About" },
   { href: "/#divisi", label: "Divisi" },
   { href: "/#event", label: "Event" },
   { href: "/#prestasi", label: "Prestasi" },

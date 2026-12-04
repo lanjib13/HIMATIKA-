@@ -33,7 +33,7 @@ function GalleryTile({ photo }: { photo: Galeri }) {
           alt={photo.judul ?? "Foto kegiatan HIMATIKA"}
           className="gallery-tile-img"
           fill
-          sizes="(max-width: 640px) 190px, (max-width: 1024px) 250px, 290px"
+          sizes="(max-width: 640px) 130px, (max-width: 1024px) 160px, 185px"
           src={photo.gambar}
           unoptimized
         />
@@ -111,7 +111,10 @@ export default function GallerySection() {
         >
           {/* Baris Atas: Geser otomatis ke kiri */}
           <div className="gallery-marquee-row">
-            <div className="gallery-marquee-track gallery-marquee-track--left">
+            <div
+              className="gallery-marquee-track gallery-marquee-track--left"
+              style={{ animationDuration: `${Math.max(60, Math.round(topRow.length * 6))}s` }}
+            >
               <div className="gallery-marquee-group">
                 {topRow.map((photo, idx) => (
                   <GalleryTile
@@ -133,7 +136,10 @@ export default function GallerySection() {
 
           {/* Baris Bawah: Geser otomatis ke kanan */}
           <div className="gallery-marquee-row">
-            <div className="gallery-marquee-track gallery-marquee-track--right">
+            <div
+              className="gallery-marquee-track gallery-marquee-track--right"
+              style={{ animationDuration: `${Math.max(68, Math.round(bottomRow.length * 6.8))}s` }}
+            >
               <div className="gallery-marquee-group">
                 {bottomRow.map((photo, idx) => (
                   <GalleryTile
