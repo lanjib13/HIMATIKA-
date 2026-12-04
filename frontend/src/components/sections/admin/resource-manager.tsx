@@ -284,9 +284,12 @@ function isLoneField(fields: AdminField[], index: number) {
   return narrowFields[narrowFields.length - 1] === field;
 }
 
+const IMAGE_COLUMN_KEYS = new Set(["gambar", "gambar_sampul", "foto", "logo"]);
+
 function rowLabel(row: AdminRow, resourceKey: AdminResourceKey) {
   const definition = getAdminResourceDefinition(resourceKey);
   const value = definition.columns
+    .filter((column) => !IMAGE_COLUMN_KEYS.has(column.key))
     .map((column) => readAdminRowField(row, column.key))
     .find((item) => item !== "—");
   return value ?? "data ini";
@@ -355,6 +358,7 @@ export default function ResourceManager({
       }
       if (q) {
         const matched = definition.columns.some((col) => {
+          if (IMAGE_COLUMN_KEYS.has(col.key)) return false;
           const raw = Object.entries(row).find(([k]) => k === col.key)?.[1];
           const mapped = sourceOptions[col.key]?.find(
             (opt) => opt.value === String(raw),
@@ -381,7 +385,31 @@ export default function ResourceManager({
     columnKey: string,
     displayValue: string,
     rawValue: unknown,
+    row: AdminRow,
   ) {
+    if (IMAGE_COLUMN_KEYS.has(columnKey)) {
+      const url = typeof rawValue === "string" ? rawValue.trim() : "";
+      if (!url) {
+        return <span className="admin-table-thumb-empty">—</span>;
+      }
+      return (
+        <a
+          className="admin-table-thumb-link"
+          href={url}
+          rel="noreferrer"
+          target="_blank"
+          title="Buka foto ukuran penuh"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            alt={rowLabel(row, resourceKey)}
+            className="admin-table-thumb"
+            loading="lazy"
+            src={url}
+          />
+        </a>
+      );
+    }
     if (columnKey === "status" || columnKey === "aktif") {
       const normalized = String(rawValue ?? displayValue).toLowerCase();
       let tone = "admin-badge--neutral";
@@ -838,7 +866,7 @@ export default function ResourceManager({
                       mappedLabel ?? readAdminRowField(row, column.key);
                     return (
                       <td key={column.key}>
-                        {renderCellContent(column.key, displayValue, rawValue)}
+                        {renderCellContent(column.key, displayValue, rawValue, row)}
                       </td>
                     );
                   })}
