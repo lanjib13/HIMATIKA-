@@ -1356,19 +1356,16 @@ a:focus-visible {
   position: absolute;
   width: 210px;
   aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border: 1px solid rgb(99 1 0 / 10%);
+  padding: 0;
+  border: 0;
   border-radius: 22px;
-  background: linear-gradient(135deg, #f3e8da 0%, #e4d3be 100%);
-  box-shadow: 0 8px 24px -8px rgb(99 1 0 / 8%);
+  background: transparent;
+  perspective: 1100px;
+  text-align: left;
 }
 
 .fan-card.is-center {
-  border-color: rgb(99 1 0 / 35%);
-  box-shadow:
-    0 30px 60px -16px rgb(99 1 0 / 28%),
-    0 10px 24px -10px rgb(99 1 0 / 14%);
-  cursor: default;
+  cursor: pointer;
 }
 
 .fan-card.is-side {
@@ -1381,6 +1378,171 @@ a:focus-visible {
 
 .fan-card.is-hidden {
   pointer-events: none;
+}
+
+.fan-card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 22px;
+  transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fan-card.is-flipped .fan-card-inner {
+  transform: rotateY(180deg);
+}
+
+.fan-card-face {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(99 1 0 / 10%);
+  border-radius: 22px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 8px 24px -8px rgb(99 1 0 / 8%);
+}
+
+.fan-card.is-center .fan-card-face {
+  border-color: rgb(99 1 0 / 35%);
+  box-shadow:
+    0 30px 60px -16px rgb(99 1 0 / 28%),
+    0 10px 24px -10px rgb(99 1 0 / 14%);
+}
+
+.fan-card-front {
+  background: linear-gradient(135deg, #f3e8da 0%, #e4d3be 100%);
+  transform: rotateY(0deg);
+}
+
+.fan-card-flip-cue {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 247 236 / 35%);
+  border-radius: 999px;
+  background: rgb(26 4 4 / 52%);
+  color: #fff7ec;
+  backdrop-filter: blur(6px);
+  transition: transform 240ms ease, background-color 200ms ease;
+}
+
+.fan-card.is-center:hover .fan-card-flip-cue {
+  background: var(--maroon);
+  transform: rotate(35deg);
+}
+
+.fan-card-back {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 16px 14px;
+  border-color: rgb(255 247 236 / 20%);
+  background:
+    radial-gradient(circle at 88% 12%, rgb(255 190 120 / 20%) 0%, transparent 46%),
+    linear-gradient(155deg, #6e0908 0%, #480303 60%, #2c0101 100%);
+  color: #fff7ec;
+  transform: rotateY(180deg);
+}
+
+.fan-card-back-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fan-card-back-pill {
+  padding: 2px 10px;
+  border: 1px solid rgb(255 247 236 / 24%);
+  border-radius: 999px;
+  background: rgb(255 247 236 / 10%);
+  color: #fff7ec;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fan-card-back-period {
+  flex-shrink: 0;
+  color: rgb(255 247 236 / 68%);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.fan-card-back-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: auto 0;
+  padding: 8px 0;
+}
+
+.fan-card-quote-mark {
+  width: 20px;
+  height: 20px;
+  color: rgb(255 212 163 / 55%);
+}
+
+.fan-card-quote {
+  color: #fff9f2;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.fan-card-back-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(255 247 236 / 16%);
+}
+
+.fan-card-back-name {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fan-card-back-role {
+  overflow: hidden;
+  color: rgb(255 218 179 / 88%);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fan-card-back-hint {
+  margin-top: 4px;
+  color: rgb(255 247 236 / 58%);
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+}
+
+.fan-deck-hint {
+  font-weight: 400 !important;
+  color: #8a857c !important;
 }
 
 .fan-card-photo {
@@ -1547,6 +1709,24 @@ a:focus-visible {
 
   .fan-card-monogram {
     font-size: 50px;
+  }
+
+  .fan-card-back {
+    padding: 13px 13px 11px;
+  }
+
+  .fan-card-quote-mark {
+    width: 16px;
+    height: 16px;
+  }
+
+  .fan-card-quote {
+    font-size: 11.5px;
+    line-height: 1.44;
+  }
+
+  .fan-card-back-name {
+    font-size: 13px;
   }
 }
 
