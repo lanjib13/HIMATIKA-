@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRightIcon } from "@/components/ui/Icons";
+import { AdminTableSkeleton } from "@/components/ui/ResourceStatus";
 import type { components } from "@/lib/api/schema";
 import { useTokrafDemoStore, formatRupiah } from "./demo-store";
 import type { TokrafProductInput } from "@/lib/api/tokraf";
@@ -402,7 +403,7 @@ export default function TokrafProductManager() {
             </thead>
             <tbody>
               {!ready ? (
-                <tr><td className="admin-empty-cell" colSpan={6}>Memuat data…</td></tr>
+                <AdminTableSkeleton columns={6} rows={5} />
               ) : !data?.products.length ? (
                 <tr><td className="admin-empty-cell" colSpan={6}>Belum ada produk.</td></tr>
               ) : data.products.map((product) => (

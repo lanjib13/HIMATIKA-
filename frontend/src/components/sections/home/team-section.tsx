@@ -143,6 +143,7 @@ export default function TeamSection() {
           empty="Belum ada data yang tersedia."
           error={error}
           loading={loading}
+          variant="deck"
         />
       ) : (
         <>

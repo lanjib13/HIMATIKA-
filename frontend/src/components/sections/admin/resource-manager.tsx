@@ -19,6 +19,7 @@ import {
   type AdminRow,
 } from "@/lib/admin/resources";
 import { PlusIcon, XIcon } from "@/components/ui/Icons";
+import { AdminTableSkeleton } from "@/components/ui/ResourceStatus";
 import { DeleteAction, EditAction, SearchIcon } from "./admin-action-buttons";
 
 function ToolbarButton({
@@ -879,11 +880,10 @@ export default function ResourceManager({
                 </tr>
               ))}
               {loading && (
-                <tr>
-                  <td className="admin-empty-cell" colSpan={definition.columns.length + 1}>
-                    Memuat data dari API…
-                  </td>
-                </tr>
+                <AdminTableSkeleton
+                  columns={definition.columns.length + 1}
+                  rows={5}
+                />
               )}
             </tbody>
           </table>

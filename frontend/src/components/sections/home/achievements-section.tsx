@@ -196,6 +196,7 @@ export default function AchievementsSection() {
           empty="Belum ada prestasi yang ditambahkan."
           error={achievements.error}
           loading={achievements.loading}
+          variant="showcase"
         />
       )}
 

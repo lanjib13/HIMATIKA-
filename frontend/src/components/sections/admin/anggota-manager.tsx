@@ -19,6 +19,7 @@ import { uploadResourceImage } from "@/lib/api/upload";
 import type { components } from "@/lib/api/schema";
 import { getAdminResourceDefinition } from "@/lib/admin/resources";
 import { PlusIcon, XIcon } from "@/components/ui/Icons";
+import { AdminTableSkeleton } from "@/components/ui/ResourceStatus";
 import { DeleteAction, EditAction, SearchIcon } from "./admin-action-buttons";
 
 type Anggota = components["schemas"]["Anggota"];
@@ -759,13 +760,7 @@ export default function AnggotaManager() {
                   </td>
                 </tr>
               ))}
-              {loading && (
-                <tr>
-                  <td className="admin-empty-cell" colSpan={5}>
-                    Memuat data dari API…
-                  </td>
-                </tr>
-              )}
+              {loading && <AdminTableSkeleton columns={5} rows={6} />}
             </tbody>
           </table>
         </div>

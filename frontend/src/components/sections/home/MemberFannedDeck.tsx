@@ -97,41 +97,45 @@ export function MemberFannedDeck({ members, divisiLabel }: MemberFannedDeckProps
     return diff;
   };
 
-  // Konfigurasi transformasi tiap slot agar kipas simetris & animasi smooth.
+  // Konfigurasi transformasi tiap slot agar kipas simetris & animasi 60fps GPU-accelerated.
   const getSlotStyle = (offset: number): CSSProperties => {
     const abs = Math.abs(offset);
 
     if (offset === 0) {
       return {
-        transform: "translateX(0%) translateY(0px) rotate(0deg) scale(1)",
+        transform: "translate3d(0%, 0px, 0px) rotateZ(0deg) scale3d(1, 1, 1)",
         zIndex: 30,
         opacity: 1,
+        filter: "brightness(1)",
       };
     }
 
     if (abs === 1) {
       const dir = offset > 0 ? 1 : -1;
       return {
-        transform: `translateX(${dir * 46}%) translateY(10px) rotate(${dir * 7}deg) scale(0.9)`,
+        transform: `translate3d(${dir * 46}%, 10px, 0px) rotateZ(${dir * 7}deg) scale3d(0.9, 0.9, 1)`,
         zIndex: 20,
         opacity: 0.94,
+        filter: "brightness(0.94)",
       };
     }
 
     if (abs === 2) {
       const dir = offset > 0 ? 1 : -1;
       return {
-        transform: `translateX(${dir * 84}%) translateY(24px) rotate(${dir * 13}deg) scale(0.8)`,
+        transform: `translate3d(${dir * 84}%, 24px, 0px) rotateZ(${dir * 13}deg) scale3d(0.8, 0.8, 1)`,
         zIndex: 10,
-        opacity: 0.82,
+        opacity: 0.8,
+        filter: "brightness(0.86)",
       };
     }
 
     // Kartu ke-6 dst: diparkir di belakang kartu tengah agar muncul mulus tanpa terbang melintasi layar.
     return {
-      transform: "translateX(0%) translateY(28px) rotate(0deg) scale(0.72)",
+      transform: "translate3d(0%, 28px, 0px) rotateZ(0deg) scale3d(0.72, 0.72, 1)",
       zIndex: 0,
       opacity: 0,
+      filter: "brightness(0.8)",
       pointerEvents: "none",
     };
   };
@@ -139,7 +143,7 @@ export function MemberFannedDeck({ members, divisiLabel }: MemberFannedDeckProps
   const activeMember = members[index];
 
   return (
-    <div className="fan-deck">
+    <div className="fan-deck" key={divisiLabel ?? "deck"}>
       {/* Stage Fanned Deck */}
       <div className="fan-deck-stage">
         {members.map((member, idx) => {
@@ -175,7 +179,7 @@ export function MemberFannedDeck({ members, divisiLabel }: MemberFannedDeckProps
               style={{
                 ...getSlotStyle(offset),
                 transition:
-                  "transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease",
+                  "transform 680ms cubic-bezier(0.22, 1, 0.36, 1), opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 420ms ease",
               }}
               className={`fan-card ${
                 isCenter ? "is-center" : isVisibleSide ? "is-side" : "is-hidden"

@@ -9,6 +9,7 @@ import {
 } from "@/lib/api/admin";
 import type { components } from "@/lib/api/schema";
 import { XIcon } from "@/components/ui/Icons";
+import { LoadingSpinner } from "@/components/ui/ResourceStatus";
 import { DeleteAction, SearchIcon } from "./admin-action-buttons";
 
 type Aspiration = components["schemas"]["Aspirasi"];
@@ -354,7 +355,9 @@ export default function AspirationManager() {
       )}
 
       {loading ? (
-        <div className="admin-loading">Memuat aspirasi dari API…</div>
+        <div className="admin-loading">
+          <LoadingSpinner label="Memuat kotak masuk aspirasi…" />
+        </div>
       ) : filteredItems.length === 0 ? (
         <div className="admin-empty-state">
           <span>{hasActiveFilters ? "TIDAK DITEMUKAN" : "INBOX KOSONG"}</span>
