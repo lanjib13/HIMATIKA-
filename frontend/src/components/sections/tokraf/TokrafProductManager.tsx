@@ -338,6 +338,14 @@ export default function TokrafProductManager() {
                           Hapus foto
                         </button>
                       ) : null}
+                      {form.foto ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          alt={form.nama || "Pratinjau produk"}
+                          className="admin-image-preview"
+                          src={form.foto}
+                        />
+                      ) : null}
                     </div>
                   </label>
 
@@ -384,6 +392,7 @@ export default function TokrafProductManager() {
           <table className="admin-table">
             <thead>
               <tr>
+                <th>Foto</th>
                 <th>Nama</th>
                 <th>Kategori</th>
                 <th>Mulai dari</th>
@@ -393,11 +402,32 @@ export default function TokrafProductManager() {
             </thead>
             <tbody>
               {!ready ? (
-                <tr><td className="admin-empty-cell" colSpan={5}>Memuat data…</td></tr>
+                <tr><td className="admin-empty-cell" colSpan={6}>Memuat data…</td></tr>
               ) : !data?.products.length ? (
-                <tr><td className="admin-empty-cell" colSpan={5}>Belum ada produk.</td></tr>
+                <tr><td className="admin-empty-cell" colSpan={6}>Belum ada produk.</td></tr>
               ) : data.products.map((product) => (
                 <tr key={product.id_produk}>
+                  <td>
+                    {product.foto ? (
+                      <a
+                        className="admin-table-thumb-link"
+                        href={product.foto}
+                        rel="noreferrer"
+                        target="_blank"
+                        title="Buka foto produk"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          alt={product.nama}
+                          className="admin-table-thumb"
+                          loading="lazy"
+                          src={product.foto}
+                        />
+                      </a>
+                    ) : (
+                      <span className="admin-table-thumb-empty">—</span>
+                    )}
+                  </td>
                   <td>{product.nama}</td>
                   <td>
                     {data.categories.find((item) => item.id_kategori === product.id_kategori)?.nama ?? "—"}

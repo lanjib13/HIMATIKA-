@@ -295,6 +295,7 @@ const definitions: Record<AdminResourceKey, AdminResourceConfig> = {
     apiCategory: "berita",
     idField: "id_berita",
     columns: [
+      { key: "gambar_sampul", label: "Sampul" },
       { key: "judul", label: "Judul" },
       { key: "tanggal", label: "Tanggal" },
       { key: "status", label: "Status" },
@@ -302,7 +303,7 @@ const definitions: Record<AdminResourceKey, AdminResourceConfig> = {
     fields: [
       { name: "judul", label: "Judul", required: true, maxLength: 200, wide: true },
       { name: "isi", label: "Isi", type: "textarea", required: true },
-      { name: "gambar_sampul", label: "URL gambar sampul" },
+      { name: "gambar_sampul", label: "Gambar sampul", type: "image", wide: true },
       { name: "tanggal", label: "Tanggal", type: "date" },
       {
         name: "status",
@@ -322,6 +323,7 @@ const definitions: Record<AdminResourceKey, AdminResourceConfig> = {
     path: "/event",
     idField: "id_event",
     columns: [
+      { key: "gambar_sampul", label: "Poster" },
       { key: "judul", label: "Nama event" },
       { key: "lokasi", label: "Tempat" },
       { key: "waktu_mulai", label: "Waktu mulai" },
@@ -330,7 +332,7 @@ const definitions: Record<AdminResourceKey, AdminResourceConfig> = {
     fields: [
       { name: "judul", label: "Nama event", required: true, maxLength: 200, wide: true },
       { name: "deskripsi", label: "Deskripsi", type: "textarea" },
-      { name: "gambar_sampul", label: "URL gambar sampul" },
+      { name: "gambar_sampul", label: "Poster / Gambar sampul", type: "image", wide: true },
       { name: "lokasi", label: "Tempat", maxLength: 200 },
       {
         name: "waktu_mulai",
@@ -358,12 +360,12 @@ const definitions: Record<AdminResourceKey, AdminResourceConfig> = {
   galeri: {
     key: "galeri",
     title: "Galeri",
-    description: "Kelola foto galeri menggunakan URL gambar sesuai API.",
+    description: "Kelola foto dokumentasi galeri kegiatan HIMATIKA.",
     path: "/galeri",
     idField: "id_galeri",
     columns: [
+      { key: "gambar", label: "Foto" },
       { key: "judul", label: "Judul" },
-      { key: "gambar", label: "URL gambar" },
       { key: "tanggal_kegiatan", label: "Tanggal kegiatan" },
     ],
     fields: [
@@ -386,6 +388,7 @@ const definitions: Record<AdminResourceKey, AdminResourceConfig> = {
     path: "/hero",
     idField: "id_hero_slide",
     columns: [
+      { key: "gambar", label: "Foto" },
       { key: "judul", label: "Judul" },
       { key: "urutan", label: "Urutan" },
       { key: "aktif", label: "Aktif" },
@@ -419,6 +422,7 @@ const definitions: Record<AdminResourceKey, AdminResourceConfig> = {
     path: "/prestasi",
     idField: "id_prestasi",
     columns: [
+      { key: "foto", label: "Foto" },
       { key: "nama_prestasi", label: "Prestasi" },
       { key: "tingkat", label: "Tingkat" },
       { key: "penyelenggara", label: "Penyelenggara" },

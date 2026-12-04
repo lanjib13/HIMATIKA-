@@ -4972,6 +4972,40 @@ a:focus-visible {
   border-radius: 10px;
 }
 
+.admin-table-thumb-link {
+  display: inline-block;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgb(128 118 108 / 26%);
+  background: rgb(0 0 0 / 5%);
+  line-height: 0;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.admin-table-thumb-link:hover {
+  transform: scale(1.04);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 16%);
+}
+
+.admin-table-thumb {
+  display: block;
+  width: 68px;
+  height: 48px;
+  object-fit: cover;
+}
+
+.admin-table-thumb-empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 48px;
+  border-radius: 10px;
+  border: 1px dashed rgb(128 118 108 / 32%);
+  color: rgb(128 118 108 / 75%);
+  font-size: 0.78rem;
+}
+
 .admin-confirm-modal {
   width: min(100%, 420px);
 }
