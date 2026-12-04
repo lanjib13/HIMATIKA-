@@ -8,12 +8,12 @@ import { MapPinIcon } from "@/components/ui/Icons";
 
 const QUICK_LINKS = [
   { label: "Beranda", href: "/" },
-  { label: "Tentang", href: "/#tentang" },
-  { label: "Divisi & Anggota", href: "/#divisi" },
-  { label: "Program Kerja", href: "/#program-kerja" },
-  { label: "Event & Kegiatan", href: "/#event" },
-  { label: "Berita", href: "/#informasi" },
-  { label: "Galeri", href: "/#galeri" },
+  { label: "Tentang", href: "/tentang" },
+  { label: "Divisi & Anggota", href: "/divisi" },
+  { label: "Program Kerja", href: "/proker" },
+  { label: "Event & Kegiatan", href: "/event" },
+  { label: "Berita", href: "/berita" },
+  { label: "Galeri", href: "/galeri" },
 ];
 
 const STUDENT_SERVICES = [

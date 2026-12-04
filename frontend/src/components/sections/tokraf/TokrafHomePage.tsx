@@ -178,7 +178,7 @@ export default function TokrafHomePage() {
                           >
                             Detail Varian
                           </Button>
-                          <Button href="#kalkulator" variant="primary" size="xs">
+                          <Button href="/tokraf/kalkulator" variant="primary" size="xs">
                             Hitung Harga
                           </Button>
                         </div>
