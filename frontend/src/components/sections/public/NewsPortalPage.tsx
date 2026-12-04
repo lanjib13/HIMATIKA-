@@ -88,6 +88,7 @@ export default function NewsPortalPage() {
           empty="Belum ada berita yang dipublikasikan."
           error={news.error}
           loading={news.loading}
+          variant="news"
         />
       ) : (
         <>

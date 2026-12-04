@@ -9,6 +9,7 @@ import {
 } from "@/lib/api/admin";
 import type { components } from "@/lib/api/schema";
 import { getAnggota, getStruktur } from "@/lib/api/queries";
+import { LoadingSpinner } from "@/components/ui/ResourceStatus";
 
 type Struktur = components["schemas"]["StrukturOrganisasi"];
 type Anggota = components["schemas"]["Anggota"];
@@ -527,7 +528,9 @@ export default function StrukturManager() {
       )}
 
       {loading ? (
-        <div className="admin-loading">Memuat data struktur…</div>
+        <div className="admin-loading">
+          <LoadingSpinner label="Memuat struktur organisasi…" />
+        </div>
       ) : (
         <div className="struktur-admin-root">
           {groupList.length === 0 ? (

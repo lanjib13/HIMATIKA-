@@ -165,6 +165,7 @@ export default function GallerySection() {
             empty="Belum ada foto galeri yang tersedia."
             error={gallery.error}
             loading={gallery.loading}
+            variant="gallery"
           />
         </div>
       )}

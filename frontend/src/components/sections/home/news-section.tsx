@@ -99,6 +99,7 @@ export default function NewsSection() {
           empty="Belum ada berita yang terbit."
           error={news.error}
           loading={news.loading}
+          variant="news"
         />
       )}
 
