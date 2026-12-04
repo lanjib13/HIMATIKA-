@@ -4,29 +4,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback } from "react";
 import { getBerita } from "@/lib/api/queries";
-import { formatDate, ResourceStatus } from "@/components/ui/ResourceStatus";
+import { ResourceStatus } from "@/components/ui/ResourceStatus";
 import { useApiResource } from "@/hooks/use-api-resource";
+import { ArrowRightIcon } from "@/components/ui/Icons";
 import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-  CalendarIcon,
-} from "@/components/ui/Icons";
-
-function stripHtml(html?: string | null): string {
-  if (!html) return "Konten berita belum tersedia.";
-  const cleaned = html
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  return cleaned || "Konten berita belum tersedia.";
-}
+  estimateReadMinutes,
+  formatNewsDate,
+  inferNewsTopic,
+  stripNewsHtml,
+} from "@/lib/news/editorial";
 
 export default function NewsSection() {
   const loadNews = useCallback(() => getBerita(100), []);
   const news = useApiResource(loadNews);
-  const items = news.data?.slice(0, 3) ?? [];
-  const hasMore = (news.data?.length ?? 0) > 3;
+  const allItems = news.data ?? [];
+  const featured = allItems[0] ?? null;
+  const secondaryItems = allItems.slice(1, 4);
+  const hasMore = allItems.length > 1;
 
   return (
     <section
@@ -40,57 +34,65 @@ export default function NewsSection() {
         </div>
       </div>
 
-      {news.data?.length ? (
-        <div className="news-editorial-grid">
-          {items.map((item) => (
-            <Link
-              className="news-editorial-card group"
-              href={`/berita/${item.slug}`}
-              key={item.id_berita}
-            >
-              <div className="news-editorial-media">
-                {item.gambar_sampul ? (
-                  <Image
-                    alt={item.judul ?? "Berita HIMATIKA"}
-                    className="news-editorial-img"
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    src={item.gambar_sampul}
-                    unoptimized
-                  />
-                ) : (
-                  <div className="news-editorial-placeholder">
-                    <span aria-hidden="true">
-                      {(item.judul ?? "BH").slice(0, 2).toUpperCase()}
-                    </span>
-                  </div>
-                )}
-                <span className="news-editorial-tag">
-                  {item.kategori ?? "Berita"}
-                </span>
-              </div>
+      {featured ? (
+        <div className="news-home-editorial">
+          {/* Berita Utama (Featured Split) */}
+          <Link className="news-portal-hero group" href={`/berita/${featured.slug}`}>
+            <div className="news-portal-hero-media">
+              {featured.gambar_sampul ? (
+                <Image
+                  alt={featured.judul ?? "Berita utama HIMATIKA"}
+                  className="news-portal-img"
+                  fill
+                  sizes="(max-width: 900px) 100vw, 48vw"
+                  src={featured.gambar_sampul}
+                  unoptimized
+                />
+              ) : (
+                <div className="news-editorial-placeholder">
+                  <span aria-hidden="true">
+                    {(featured.judul ?? "BH").slice(0, 2).toUpperCase()}
+                  </span>
+                </div>
+              )}
+            </div>
 
-              <div className="news-editorial-body">
-                {item.tanggal && (
-                  <time className="news-editorial-date" dateTime={item.tanggal}>
-                    <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
-                    <span>{formatDate(item.tanggal)}</span>
-                  </time>
-                )}
+            <div className="news-portal-hero-body">
+              <span className="news-portal-topic">{inferNewsTopic(featured)}</span>
+              <h3 className="news-portal-hero-title">
+                {featured.judul ?? "Berita HIMATIKA"}
+              </h3>
+              <p className="news-portal-excerpt">{stripNewsHtml(featured.isi)}</p>
+              <p className="news-portal-meta">
+                Diterbitkan oleh <strong>HIMATIKA UNU Yogyakarta</strong>,{" "}
+                {formatNewsDate(featured.tanggal)} | Durasi:{" "}
+                {estimateReadMinutes(featured.isi)} Menit
+              </p>
+            </div>
+          </Link>
 
-                <h3 className="news-editorial-title">
-                  {item.judul ?? "Berita HIMATIKA"}
-                </h3>
-
-                <p className="news-editorial-excerpt">{stripHtml(item.isi)}</p>
-
-                <span className="news-editorial-cta">
-                  <span>Baca selengkapnya</span>
-                  <ArrowUpRightIcon className="h-4 w-4 shrink-0" />
-                </span>
-              </div>
-            </Link>
-          ))}
+          {/* 3 Kolom Berita Pilihan dengan Garis Pemisah */}
+          {secondaryItems.length > 0 && (
+            <div className="news-portal-subgrid">
+              {secondaryItems.map((item) => (
+                <Link
+                  className="news-portal-subcard group"
+                  href={`/berita/${item.slug}`}
+                  key={item.id_berita}
+                >
+                  <span className="news-portal-topic">{inferNewsTopic(item)}</span>
+                  <h3 className="news-portal-subcard-title">
+                    {item.judul ?? "Berita HIMATIKA"}
+                  </h3>
+                  <p className="news-portal-meta">
+                    Diterbitkan oleh <strong>HIMATIKA UNU Yogyakarta</strong>,{" "}
+                    {formatNewsDate(item.tanggal)} | Durasi:{" "}
+                    {estimateReadMinutes(item.isi)} Menit
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       ) : (
         <ResourceStatus
