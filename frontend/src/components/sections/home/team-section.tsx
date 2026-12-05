@@ -117,8 +117,8 @@ export default function TeamSection() {
   const visibleMembers = isBph ? bphMembers : divisiMembers;
 
   const visiblePrograms: Proker[] = useMemo(() => {
+    if (isBph) return [];
     const list: Proker[] = proker.data ?? [];
-    if (isBph) return list;
     return list.filter((program) => String(program.id_divisi) === active);
   }, [proker.data, active, isBph]);
 
@@ -184,27 +184,29 @@ export default function TeamSection() {
             )}
           </div>
 
-          {/* Bagian program kerja (anchor #program-kerja) */}
-          <div className="team-program-block" id="program-kerja">
-            {visiblePrograms.length ? (
-              <div className="team-program-list">
-                {visiblePrograms.map((program) => (
-                  <Link
-                    className="team-program-button"
-                    href={`/proker/${program.id_proker}`}
-                    key={program.id_proker}
-                  >
-                    <span>{program.nama_proker}</span>
-                    <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0" />
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <p className="team-empty">
-                Belum ada program kerja pada grup ini.
-              </p>
-            )}
-          </div>
+          {/* Bagian program kerja khusus tab divisi masing-masing */}
+          {!isBph && (
+            <div className="team-program-block" id="program-kerja">
+              {visiblePrograms.length ? (
+                <div className="team-program-list">
+                  {visiblePrograms.map((program) => (
+                    <Link
+                      className="team-program-button"
+                      href={`/proker/${program.id_proker}`}
+                      key={program.id_proker}
+                    >
+                      <span>{program.nama_proker}</span>
+                      <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0" />
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="team-empty">
+                  Belum ada program kerja pada divisi ini.
+                </p>
+              )}
+            </div>
+          )}
         </>
       )}
     </section>
