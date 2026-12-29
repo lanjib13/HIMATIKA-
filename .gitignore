@@ -38,9 +38,10 @@ yarn-error.log*
 .env*
 .env.example
 
-# documentation (kept locally)
+# documentation & OpenAPI specs (kept locally)
 /docs/
 /frontend/docs/
+/frontend/openapi/
 
 # vercel
 .vercel
